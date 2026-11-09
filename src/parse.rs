@@ -4443,6 +4443,10 @@ impl Parser<'_> {
             "lidar",
             "camera",
         ];
+        // LogicalCamera stays unconfigured; its consumer owns payload semantics.
+        if kind == "logical_camera" {
+            allowed_children.push("logical_camera");
+        }
         // Unknown direct children of custom sensors are native extension data.
         // Keep each original subtree instead of assigning schema or runtime meaning.
         let custom_fields: BTreeSet<_> = elements(node)

@@ -57,7 +57,9 @@ The sensor's literal XML type remains available as `kind`; `effective_type()`
 provides the native classification for parsed sensor kinds, including legacy
 GPS and GPU/CPU lidar aliases. Seven additional native-known fixture types
 retain their envelope with `SensorConfig::Unconfigured`; family payloads
-and runtime behavior remain pending. A bounded custom-sensor extension retains
+and runtime behavior remain pending. LogicalCamera also retains one exact opaque
+[configuration child](docs/LOGICAL_CAMERA_ENVELOPE.md) for validation by its
+consumer, without a typed Camera or runtime implementation. A bounded custom-sensor extension retains
 one vendor element name, its direct text parameters and exact raw subtree;
 full mutable Element and extension grammar remain pending.
 

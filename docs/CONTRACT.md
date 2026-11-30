@@ -22,6 +22,13 @@ Nested includes pass the imported parent's URI. Name, pose and static overrides
 apply at the include site. Maximum include and model depth is 64; no IO is implicit.
 Directory/model.config selection and URI/cache policy belong to the resolver.
 
+One bounded `experimental:params` group can add up to16 custom sensors to exact
+original direct links of a nonmerged model include. Its XML is at most64KiB.
+All additions validate before append; duplicate sensor names are target-link
+local. Imported members keep their Source; new sensors use the include-site
+Source with root control attributes removed only from their owned custom XML.
+Other parameter actions/targets remain Unsupported. See INCLUDE_SENSOR_INJECTION.md.
+
 `World` has name, gravity in m/s², owned atmosphere, an audio-device name and bounded Scene metadata, models, frames, joints, plugins, merged-include provenance and source.
 `World.audio_device` retains the native string/default only; it never opens an audio device. See WORLD_AUDIO.md.
 `Scene` owns ambient/background RGBA and grid/shadows/origin-visual flags, with

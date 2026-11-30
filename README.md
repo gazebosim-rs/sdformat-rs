@@ -129,7 +129,9 @@ current suite does not establish full parity. The canonical
 and [test policy](https://github.com/gazebosim-rs/gz-sim-rs/blob/main/docs/TESTING.md)
 remain the acceptance requirements.
 
-Apache-2.0. Original fixtures/test assertions retain OSRF provenance; see LICENSE.
+Owned code uses Apache-2.0. Imported fixtures and assertion ports retain their
+original attribution and licenses; see LICENSE and NOTICE, including the Tethys
+fixture's separate CC BY 4.0 attribution.
 
 Copyright (C) 2026 Open Source Robotics Foundation. Owned code uses Apache-2.0;
 see [LICENSE](LICENSE) and [NOTICE](NOTICE). Original imported notices and years
@@ -168,6 +170,10 @@ an injected resource resolver. Namespace, name, static, pose, placement and plug
 overrides retain imported source and raw include XML. Literal root-model pose
 references remain empty-only. Mixed world/model roots remain an explicit Rust
 subset rejection, even though the native loader accepts that combination.
+
+Nonmerged model includes also support bounded
+[include-time custom sensor additions](docs/INCLUDE_SENSOR_INJECTION.md) to exact
+original direct links. Other native parameter-passing actions remain unsupported.
 
 World-scope merged includes can flatten an imported model's nested models, frames,
 joints and plugins. A generated proxy preserves placement and canonical-body

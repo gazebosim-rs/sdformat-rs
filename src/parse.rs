@@ -5,8 +5,10 @@ use crate::graph::{Graphs, error, join};
 use crate::types::normalized_axis_direction;
 use crate::xml::{Document, Node, legacy_whitespace};
 use crate::*;
+use ErrorCode::Missing;
 use glam::{DMat3, DQuat, DVec3, DVec4, EulerRot};
 use parry3d_f64::{mass_properties::MassProperties, math::Pose as MassPose};
+use quick_xml::events::Event;
 use std::{
     borrow::Cow,
     collections::BTreeSet,
@@ -766,6 +768,151 @@ struct Parser<'a> {
     includes: Vec<String>,
 }
 impl Parser<'_> {
+    fn inject_include_sensors(
+        &self,
+        include: Node<'_, '_>,
+        model: &mut Model,
+    ) -> Result<(), Diagnostic> {
+        let Some(params) = child(include, "experimental:params") else {
+            return Ok(());
+        };
+        if params.range().len() > 64 * 1024 {
+            return Err(self.err(
+                params,
+                ErrorCode::Unsupported,
+                "include sensor parameter byte bound",
+            ));
+        }
+        self.allowed(params, &["sensor"], &[])?;
+        self.parameter_text(params)?;
+        // Prepare against original members and all previous requests, then commit
+        // only after every configuration succeeds. Loading never exposes a prefix.
+        let mut additions: Vec<(usize, Sensor)> = Vec::new();
+        for node in elements(params) {
+            if additions.len() == 16 {
+                return Err(self.err(
+                    node,
+                    ErrorCode::Unsupported,
+                    "include sensor addition bound",
+                ));
+            }
+            if self.attr(node, "action")? != "add"
+                || self.attr(node, "type")?.trim_matches([' ', '\t', '\n']) != "custom"
+            {
+                return Err(self.err(
+                    node,
+                    ErrorCode::Unsupported,
+                    "only add custom sensor parameters",
+                ));
+            }
+            let target = self.attr(node, "element_id")?;
+            if target.contains("::") {
+                return Err(self.err(
+                    node,
+                    ErrorCode::Unsupported,
+                    "include sensor target must be a direct link",
+                ));
+            }
+            let mut matches = model
+                .links
+                .iter()
+                .enumerate()
+                .filter(|(_, link)| link.name == target);
+            let (index, link) = matches
+                .next()
+                .ok_or_else(|| self.err(node, Missing, "include sensor target link is absent"))?;
+            if matches.next().is_some() {
+                return Err(self.err(
+                    node,
+                    ErrorCode::DuplicateName,
+                    "ambiguous include sensor target",
+                ));
+            }
+            let sensor = self.sensor_with_include_controls(node, false, true)?;
+            if link.sensors.iter().any(|old| old.name == sensor.name)
+                || additions
+                    .iter()
+                    .any(|(old, value)| *old == index && value.name == sensor.name)
+            {
+                return Err(self.err(
+                    node,
+                    ErrorCode::DuplicateName,
+                    "included sensor name already exists",
+                ));
+            }
+            additions.push((index, sensor));
+        }
+        for (index, sensor) in additions {
+            model.links[index].sensors.push(sensor);
+        }
+        Ok(())
+    }
+
+    fn parameter_text(&self, params: Node<'_, '_>) -> Result<(), Diagnostic> {
+        let raw = &self.xml[params.range()];
+        let mut reader = quick_xml::Reader::from_str(raw);
+        reader.config_mut().check_comments = false;
+        reader.config_mut().allow_dangling_amp = true;
+        let mut depth = 0;
+        // Node.text intentionally follows native first-text semantics. This new
+        // closed group instead checks every direct segment; sensor payloads keep
+        // their existing opaque/native rules, including nested text and comments.
+        // Document already validated this exact Node range through its closing
+        // tag. Consume that complete range; the old loop then read only EOF.
+        while reader.buffer_position() < raw.len() as u64 {
+            let event = reader
+                .read_event()
+                .map_err(|error| self.err(params, ErrorCode::Xml, error.to_string()))?;
+            if matches!(&event, Event::Start(_)) {
+                depth += 1;
+            }
+            if matches!(&event, Event::End(_)) {
+                depth -= 1;
+            }
+            let whitespace = match event {
+                Event::Text(text) if depth == 1 => {
+                    text.as_ref().iter().all(u8::is_ascii_whitespace)
+                }
+                Event::CData(text) if depth == 1 => {
+                    text.as_ref().iter().all(u8::is_ascii_whitespace)
+                }
+                Event::GeneralRef(reference) if depth == 1 => reference
+                    .resolve_char_ref()
+                    .map_err(|error| self.err(params, ErrorCode::Xml, error.to_string()))?
+                    .is_some_and(legacy_whitespace),
+                _ => true,
+            };
+            if !whitespace {
+                return Err(self.err(params, ErrorCode::Unsupported, "include parameter text"));
+            }
+        }
+        Ok(())
+    }
+
+    fn injected_sensor_xml(&self, node: Node<'_, '_>) -> Result<String, Diagnostic> {
+        let raw = &self.xml[node.range()];
+        let mut output = String::with_capacity(raw.len());
+        let mut copied = 0;
+        // Native xmlToSdf removes these two root controls. Lexical spans keep
+        // all other spelling, quotes, namespaces and nested vendor bytes exact.
+        // The semantic parser still reads original Nodes for original positions.
+        for token in xmlparser::Tokenizer::from(raw) {
+            let token = token.map_err(|error| self.err(node, ErrorCode::Xml, error.to_string()))?;
+            let span = token.span();
+            let (prefix, local) = match token {
+                xmlparser::Token::Attribute { prefix, local, .. } => (prefix, local),
+                xmlparser::Token::ElementEnd { .. } => break,
+                _ => continue,
+            };
+            if prefix.is_empty() && matches!(local.as_str(), "element_id" | "action") {
+                output.push_str(&raw[copied..span.start()]);
+                copied = span.end();
+            }
+        }
+        output.push_str(&raw[copied..]);
+        Ok(output)
+    }
+
     fn source(&self, node: Node<'_, '_>) -> Source {
         let pos = node.position();
         Source {
@@ -1874,10 +2021,18 @@ impl Parser<'_> {
                 "static",
                 "placement_frame",
                 "plugin",
+                "experimental:params",
             ],
             &["merge"],
         )?;
         let merge = self.merge_attribute(node)?;
+        if merge && child(node, "experimental:params").is_some() {
+            return Err(self.err(
+                node,
+                ErrorCode::Unsupported,
+                "sensor injection in merged include",
+            ));
+        }
         if self.includes.len() >= 64 {
             return Err(self.err(
                 node,
@@ -1955,7 +2110,8 @@ impl Parser<'_> {
                 "top-level model pose relative_to must be empty",
             ));
         }
-        let model = imported.model(all[0], scope, rename.as_deref())?;
+        let mut model = imported.model(all[0], scope, rename.as_deref())?;
+        self.inject_include_sensors(node, &mut model)?;
         self.finish_model_include(node, model, uri, rename, merge)
     }
     fn include_light(
@@ -1967,9 +2123,15 @@ impl Parser<'_> {
         merge: bool,
     ) -> Result<Included, Diagnostic> {
         if merge
-            || ["namespace", "static", "placement_frame", "plugin"]
-                .iter()
-                .any(|tag| child(node, tag).is_some())
+            || [
+                "namespace",
+                "static",
+                "placement_frame",
+                "plugin",
+                "experimental:params",
+            ]
+            .iter()
+            .any(|tag| child(node, tag).is_some())
         {
             return Err(self.err(
                 node,
@@ -4430,6 +4592,14 @@ impl Parser<'_> {
         })
     }
     fn sensor(&self, node: Node<'_, '_>, legacy_imu_noise: bool) -> Result<Sensor, Diagnostic> {
+        self.sensor_with_include_controls(node, legacy_imu_noise, false)
+    }
+    fn sensor_with_include_controls(
+        &self,
+        node: Node<'_, '_>,
+        legacy_imu_noise: bool,
+        include_controls: bool,
+    ) -> Result<Sensor, Diagnostic> {
         let kind = self
             .attr(node, "type")?
             .trim_matches([' ', '\t', '\n'])
@@ -4485,7 +4655,9 @@ impl Parser<'_> {
             allowed_children.push(extension.tag_name().name());
         }
         // The unknown legacy spelling is copied as opaque XML, never a boolean alias.
-        let attrs: &[&str] = if kind == "custom" {
+        let attrs: &[&str] = if kind == "custom" && include_controls {
+            &["name", "type", "gz:type", "element_id", "action"]
+        } else if kind == "custom" {
             &["name", "type", "gz:type"]
         } else {
             &["name", "type"]
@@ -4640,7 +4812,11 @@ impl Parser<'_> {
             | "wireless_transmitter" => SensorConfig::Unconfigured,
             "custom" => SensorConfig::Custom(CustomSensor {
                 custom_type,
-                xml: self.xml[node.range()].to_owned(),
+                xml: if include_controls {
+                    self.injected_sensor_xml(node)?
+                } else {
+                    self.xml[node.range()].to_owned()
+                },
                 element_name: custom_element
                     .map(|extension| extension.tag_name().name().to_owned())
                     .unwrap_or_default(),

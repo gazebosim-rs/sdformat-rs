@@ -1,0 +1,232 @@
+{
+  "state": "SUPPORTED_NATIVE_COMPARISON_PASSED_TWO_STAGED_STRICT_SOURCE_FAILURES_MODULE_IMPORT_CORRECTION_AUTHORED",
+  "producer_basis": "9c221fb43ca931b25412f1f1b7773f2be83d6988",
+  "native_revision": "1249805d9fceeff94ca1fe63e26ab9c051cea24e",
+  "native_Source": [
+    {
+      "path": "src/ParamPassing.cc",
+      "sha256": "78c762dec0ab660e3c70a2d16247cf7b8eb1819891e81ec587ea51a82975fb34",
+      "bytes": 22782,
+      "pinned_body_equal": true
+    },
+    {
+      "path": "src/parser.cc",
+      "sha256": "2ec95e05647c61121ced7910ca8164161a189d31f4b1d1249c9bf2d1ee93463d",
+      "bytes": 96986,
+      "pinned_body_equal": true
+    },
+    {
+      "path": "test/integration/param_passing.cc",
+      "sha256": "7219bf30664db02fe8e29becf7ec2b2b2852fd6785e6b0bb32606405ff7aee9e",
+      "bytes": 8248,
+      "pinned_body_equal": true
+    }
+  ],
+  "scope": "nonmerged include/direct-original-link/add-custom-sensor; 16 additions/64KiB parameter group",
+  "fixtures": [
+    {
+      "path": "tests/fixtures/dvl_original_bottomless_pit.sdf",
+      "sha256": "667668d8a23fd32b06973a38ce5913e9e2b975e38fe44c8fee59972c519ea96e",
+      "bytes": 4007,
+      "origin": "gz-sim/test/worlds/bottomless_pit.sdf",
+      "origin_revision": "71c60db31fddd5c98d2aa689e9a2cccb3548a0a3",
+      "copied_unchanged": true
+    },
+    {
+      "path": "tests/fixtures/dvl_original_flat_seabed.sdf",
+      "sha256": "8a7d3ecb6c10fc1265089d2d45cb0bbe616047e9a696bb5b6c2978013e538d4c",
+      "bytes": 4787,
+      "origin": "gz-sim/test/worlds/flat_seabed.sdf",
+      "origin_revision": "71c60db31fddd5c98d2aa689e9a2cccb3548a0a3",
+      "copied_unchanged": true
+    },
+    {
+      "path": "tests/fixtures/dvl_original_underwater_currents.sdf",
+      "sha256": "501565901896ac1e45839f37a8c2136f1f7cc384077ad4a02ae8481bdc22ed55",
+      "bytes": 5962,
+      "origin": "gz-sim/test/worlds/underwater_currents.sdf",
+      "origin_revision": "71c60db31fddd5c98d2aa689e9a2cccb3548a0a3",
+      "copied_unchanged": true
+    },
+    {
+      "path": "tests/fixtures/dvl_original_tethys_model.sdf",
+      "sha256": "608522d4f6681caa8c833be75595924b96ad799e705a3a9139a6915b7bdd344e",
+      "bytes": 9837,
+      "origin": "existing local cache accurrent/MBARI Tethys LRAUV/version3/model.sdf",
+      "copied_unchanged": true,
+      "remote_authenticity_proven": false
+    }
+  ],
+  "regression_source": "tests/include_sensor_injection.rs",
+  "regression_declarations": 8,
+  "retained_originals": [
+    {
+      "id": "ParamPassingTest.ExperimentalParamsTag",
+      "status": "unchanged original inventory; broader assertions still pending",
+      "scope_not_claimed": "general modify/remove/replace/individual-child actions, scoped targets, native Element equality and multi-error partial DOM"
+    },
+    {
+      "id": "ParamPassingTest.NestedInclude",
+      "status": "unchanged original inventory; broader assertions still pending",
+      "scope_not_claimed": "general modify/remove/replace/individual-child actions, scoped targets, native Element equality and multi-error partial DOM"
+    },
+    {
+      "id": "ParamPassingTest.CheckPluginClone",
+      "status": "unchanged original inventory; broader assertions still pending",
+      "scope_not_claimed": "general modify/remove/replace/individual-child actions, scoped targets, native Element equality and multi-error partial DOM"
+    }
+  ],
+  "native_execution": true,
+  "formatter": false,
+  "tests": false,
+  "qualification": false,
+  "consumer_pin_adoption": false,
+  "native_comparison_Source": {
+    "helper": "tests/include_sensor_injection_reference.cc",
+    "driver": "tools/reference_include_sensor_injection.py",
+    "shared_Rust_Source_oracles": "tests/include_sensor_injection_native_cases.json",
+    "accepted_observations": 4,
+    "native_executed": true,
+    "Rust_test_IDs_unchanged": 8,
+    "requires_fresh_native_result_for_new_injection": true,
+    "old_native_proof_inheritance": false,
+    "scope": "three full unchanged DVL worlds/full original Tethys resolver plus one include override/target-local name case; getter/raw pose/world position and full authored vendor leaf/attribute semantics; no prettyprint byte or general ParamPassing claim"
+  },
+  "retained_native_attempt": {
+    "basis": "Root-reported driver outcome plus retained partial stdout; child returncode was not serialized",
+    "directory": "artifacts/include-sensor-native",
+    "driver_exit": 1,
+    "compile": "completed with empty diagnostics",
+    "SDK_admission": "strict ten linked-library hashes passed",
+    "helper_exit_observed": null,
+    "helper_exit_Source_inference": 7,
+    "full_case_comparison_completed": false,
+    "current_corrected_helper_run": true
+  },
+  "corrected_native_result": {
+    "path": "artifacts/include-sensor-native-corrected/result.json",
+    "driver_exit": 0,
+    "accepted_cases": [
+      "bottomless_pit",
+      "flat_seabed",
+      "underwater_currents",
+      "override_target_local"
+    ],
+    "all_helper_exits": 0,
+    "strict_library_count": 10,
+    "protected_inputs_unchanged": true,
+    "Rust_or_staged_qualification": false
+  },
+  "current_Source_role": "Minimal same-variant import move independently reviewed by Root; one affected formatter0; full staged retry pending, no qualification.",
+  "retained_staged_failure": {
+    "tree": "fabe686615b4225a709e0a83ea46e67547e7476d",
+    "parent": "9c221fb43ca931b25412f1f1b7773f2be83d6988",
+    "Root_exit": 1,
+    "Git_exit": 1,
+    "elapsed_seconds": 597.0664214330027,
+    "guard_faults": [],
+    "commit": null,
+    "failed_check": "check_changed_coverage: changed source has no instrumented executable lines",
+    "Python_tests": {
+      "count": 59,
+      "result": "OK",
+      "seconds": 353.844
+    },
+    "Rust_harness_summaries": 221,
+    "Rust_test_observations": {
+      "passed": 761,
+      "failed": 0,
+      "ignored": 0,
+      "new_injection_cases_passed": 8
+    },
+    "production_coverage": {
+      "files": 41,
+      "lines": {
+        "covered": 9342,
+        "count": 9399
+      },
+      "regions": {
+        "covered": 14899,
+        "count": 15205
+      }
+    },
+    "changed_measured_DA": {
+      "covered": 148,
+      "count": 153
+    },
+    "coverage_scope": "Retained production-only and changed-DA numerical observations; strict source gate failed, no completed staged qualification. Dependency-inclusive LLVM totals are not production metrics.",
+    "packet": "artifacts/failed-staged/fabe686615b4225a709e0a83ea46e67547e7476d-tc9s4_xw",
+    "command_result": "artifacts/include-sensor-final/staged-command.json",
+    "qualification": false
+  },
+  "current_correction": {
+    "same_Missing_variant_import_moved_to_module_scope": true,
+    "local_import_only_removed": true,
+    "error_call_message_order_unchanged": true,
+    "all_eight_test_IDs_bodies_and_fixtures_unchanged": true,
+    "native_helper_oracles_inputs_unchanged": true,
+    "syntax_helper_classifier_profiles_thresholds_unchanged": true,
+    "independent_Source_review_complete": true,
+    "formatter_run": true,
+    "checks_run": false,
+    "native_replay_run": false,
+    "formatter_exit_code": 0
+  },
+  "historical_first_source_correction": {
+    "private_methods_in_existing_Parser": 3,
+    "nested_module_removed": true,
+    "syntax_helper_policy_unchanged": true,
+    "all_eight_test_IDs_and_bodies_unchanged": true,
+    "all_fixtures_unchanged": true,
+    "bounds_error_order_original_spans_unchanged": true,
+    "NOTICE_Tethys_attribution_added": true,
+    "independent_Source_review_complete": false,
+    "formatter_run": false,
+    "checks_run": false,
+    "independent_Source_review_complete_before_retry": true,
+    "formatter_before_retry_exit": 0,
+    "retry_failed": true
+  },
+  "retained_second_staged_failure": {
+    "tree": "e3f8b39d14c4f69939d485bde7b4f51f4781cf98",
+    "parent": "9c221fb43ca931b25412f1f1b7773f2be83d6988",
+    "Root_exit": 1,
+    "Git_exit": 1,
+    "elapsed_seconds": 558.0556809039554,
+    "guard_faults": [],
+    "commit": null,
+    "failed_check": "check_changed_coverage: changed source has no instrumented executable lines",
+    "Python_tests": {
+      "count": 59,
+      "result": "OK",
+      "seconds": 326.954
+    },
+    "Rust_harness_summaries": 221,
+    "Rust_test_observations": {
+      "passed": 761,
+      "failed": 0,
+      "ignored": 0,
+      "new_injection_cases_passed": 8
+    },
+    "production_coverage": {
+      "files": 40,
+      "lines": {
+        "covered": 9343,
+        "count": 9400
+      },
+      "regions": {
+        "covered": 14914,
+        "count": 15220
+      }
+    },
+    "changed_measured_DA": {
+      "covered": 150,
+      "count": 155
+    },
+    "packet": "artifacts/failed-staged/e3f8b39d14c4f69939d485bde7b4f51f4781cf98-970d7xeq",
+    "command_result": "artifacts/include-sensor-final/staged-corrected-command.json",
+    "confirmed_Source_cause": "Local use ErrorCode::Missing inside ImplItemFn is not admitted by unchanged classifier; top-level use and else delimiter have existing Source support. No additional available test/compiler failure.",
+    "qualification": false
+  },
+  "historical_local_use_review_claim": "The prior review said the local Missing import had explicit declaration support; retained e3f8 evidence and unchanged helper Source establish that claim was mistaken."
+}

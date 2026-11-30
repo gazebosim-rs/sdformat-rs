@@ -4274,3 +4274,32 @@ fields and each Source against its own exact input; no production/native/bound
 or old disposition change. Cargo stopped the first failing target, so no full
 Rust/coverage result is claimed. Failed raw evidence remains separate; corrected
 execution is unrun pending review and ONE affected required hook.
+
+# Prepared include-time custom sensor subset (unqualified)
+
+Source over qualified `9c221fb4` admits bounded include `action=add` custom
+sensor requests to original direct links, preserving include overrides, resource
+provenance and exact nested vendor XML. Eight Rust declarations retain all
+three original DVL worlds and the complete unchanged Tethys model. Four supported
+native comparisons passed after a preserved first helper failure, with ten DSO
+hashes and protected inputs unchanged. Broader ParamPassing originals stay open.
+
+Two ordinary staged attempts remain failed. Tree `fabe6866` retired Root/Git 1
+after 597.066421 seconds; tree `e3f8b39d` retired Root/Git 1 after 558.055681
+seconds. Both have no guard faults, commit or qualification and retain parent
+`9c221fb4`. The second log reports 59 Python tests OK and 221 Rust summaries,
+761 passed/0 failed/0 ignored including all eight new cases. Its production-only
+coverage is 9343/9400 lines and 14914/15220 regions across 40 files; changed
+measured DA is 150/155. Despite these observations, the strict changed-source
+classifier rejected an uninstrumented local import. Full failed logs and both
+coverage packets are preserved; no dependency-inclusive metric is reported here.
+
+The reviewed first Source-layout correction already moved the private methods
+into the original Parser. The current minimal correction moves the unchanged
+Missing variant import from an impl method to module scope, which the existing
+classifier supports. The earlier review claim of local-import support was
+mistaken. Error order, bounds, spans, every old test/fixture/native oracle and the
+gate remain unchanged. Independent review, one affected formatter, staged and
+hosted qualification remain pending. NOTICE retains the exact Tethys attribution;
+consumer pin adoption and all broader ledger credit remain unclaimed. See
+INCLUDE_SENSOR_INJECTION.md and reference/include-sensor-injection.json.

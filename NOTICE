@@ -37,3 +37,15 @@ The automatic origin-capsule admission prefix is adapted from gz-math
 include/gz/math/detail/Capsule.hh, Copyright (C) 2020 Open Source Robotics
 Foundation, Apache-2.0. It checks native intermediate representability only;
 Capsule mass and inertia outputs still come from maintained Parry.
+
+The unchanged fixture tests/fixtures/dvl_original_tethys_model.sdf is from
+MBARI Tethys LRAUV, published by accurrent, captured from local Fuel cache
+version 3. Its model.config names it Tethys and credits Mabel Zhang as author. The
+original model is available at
+https://fuel.gazebosim.org/1.0/accurrent/models/MBARI%20Tethys%20LRAUV
+and is licensed under Creative Commons Attribution 4.0 International:
+http://creativecommons.org/licenses/by/4.0/ . The publisher, version and license
+were observed by the coordinator in selected decoded API output on 2026-11-30;
+the raw HTTP body was not retained. This does not authenticate the cached file
+bytes remotely. The fixture is copied without changes; no copyright ownership
+is inferred from that metadata.

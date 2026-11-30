@@ -1165,11 +1165,15 @@ partial DOMWorld.Load mapping.
 
 ## Standalone surface XML
 
-Surface::to_xml and load_surface_str preserve supported masks and friction groups
+Surface::to_xml and load_surface_str preserve supported masks, friction groups and optional Bounce
 through the existing surface parser. They add no surface/physics admission or
-runtime behavior. Unsupported bounce/contact/engine extras still fail explicitly;
+runtime behavior. Other unsupported contact/engine extras still fail explicitly;
 scalar/vector output policies and exact original assertion scope are documented
 in [SURFACE_XML.md](SURFACE_XML.md).
+`Surface.bounce` is None when absent and Some with owned restitution, threshold
+and actual Source when explicitly declared. Bare values default to0/100000;
+threshold has no invented nonnegative restriction. The public field and exact
+historical bare-Bounce refusal disposition are described in [SURFACE_BOUNCE.md](SURFACE_BOUNCE.md).
 
 ## Primitive geometry XML
 

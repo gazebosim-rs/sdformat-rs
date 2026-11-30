@@ -919,13 +919,41 @@ impl Collision {
         self.density.unwrap_or(Self::DENSITY_DEFAULT)
     }
 }
-/// Contact and friction metadata, independent of any physics engine.
+/// Contact, friction and optional bounce metadata, independent of any physics engine.
 /// Source is None for an absent group and Some for explicitly loaded XML.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Surface {
     pub contact: Contact,
     pub friction: Friction,
+    /// None preserves an absent group; a bare group owns its schema defaults.
+    pub bounce: Option<Bounce>,
     pub source: Option<Source>,
+}
+/// Owned `<bounce>` values. These do not configure a physics backend.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Bounce {
+    pub restitution_coefficient: f64,
+    /// Capture velocity metadata; the native schema has no lower bound.
+    pub threshold: f64,
+    pub source: Option<Source>,
+}
+impl Bounce {
+    pub(crate) fn from_source(restitution: f64, threshold: f64, source: Source) -> Self {
+        Self {
+            restitution_coefficient: restitution,
+            threshold,
+            source: Some(source),
+        }
+    }
+}
+impl Default for Bounce {
+    fn default() -> Self {
+        Self {
+            restitution_coefficient: 0.,
+            threshold: 100000.,
+            source: None,
+        }
+    }
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct Contact {

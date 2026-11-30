@@ -2686,7 +2686,7 @@ impl Parser<'_> {
         })
     }
     fn surface(&self, node: Node<'_, '_>) -> Result<Surface, Diagnostic> {
-        self.allowed(node, &["contact", "friction"], &[])?;
+        self.allowed(node, &["contact", "friction", "bounce"], &[])?;
         let contact = child(node, "contact").map_or(Ok(Contact::default()), |n| {
             self.allowed(n, &["collide_bitmask", "category_bitmask"], &[])?;
             Ok(Contact {
@@ -2769,9 +2769,26 @@ impl Parser<'_> {
                 source: Some(self.source(n)),
             })
         })?;
+        let bounce = child(node, "bounce")
+            .map(|n| {
+                self.allowed(n, &["restitution_coefficient", "threshold"], &[])?;
+                let restitution = self.nonnegative(n, "restitution_coefficient", 0.)?;
+                if restitution > 1. {
+                    return Err(self.err(
+                        child(n, "restitution_coefficient").unwrap_or(n),
+                        ErrorCode::InvalidValue,
+                        "restitution_coefficient must not exceed one",
+                    ));
+                }
+                let threshold = self.scalar(n, "threshold", 100000.)?;
+                let bounce = Bounce::from_source(restitution, threshold, self.source(n));
+                Ok(bounce)
+            })
+            .transpose()?;
         Ok(Surface {
             contact,
             friction,
+            bounce,
             source: Some(self.source(node)),
         })
     }
@@ -4452,6 +4469,10 @@ impl Parser<'_> {
             "lidar",
             "camera",
         ];
+        // LogicalCamera stays unconfigured; its consumer owns payload semantics.
+        if kind == "logical_camera" {
+            allowed_children.push("logical_camera");
+        }
         // Unknown direct children of custom sensors are native extension data.
         // Keep each original subtree instead of assigning schema or runtime meaning.
         let custom_fields: BTreeSet<_> = elements(node)

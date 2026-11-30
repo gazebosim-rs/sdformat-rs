@@ -3,8 +3,8 @@
 
 # Surface metadata XML
 
-Surface::to_xml and load_surface_str roundtrip the supported contact masks and
-ODE/Bullet/torsional friction data. The standalone reader reuses the document
+Surface::to_xml and load_surface_str roundtrip the supported contact masks,
+ODE/Bullet/torsional friction data and optional owned Bounce. The standalone reader reuses the document
 surface parser; its finite, nonnegative, unknown-payload and singleton policies
 are unchanged. It creates no collision, frame graph or physics engine. Bullet
 fields remain file-format metadata even though the simulator drops that backend.
@@ -19,9 +19,11 @@ and nonfinite scalars are output errors. Nonnegative fields retain their existin
 schema bounds. Slip and rolling friction keep supported negative values; fdir1
 vectors remain unnormalized, including finite subnormal components and signed
 zeros. The native corpus distinguishes reader policy differences: native scalar
-NaN/Inf, ignored bounce/contact extras, unknown payloads, trailing vector tokens
+NaN/Inf, ignored contact/engine extras, unknown payloads, trailing vector tokens
 and duplicate singleton selection are not claimed as Rust admission parity.
-No new surface fields are admitted or silently dropped.
+The bounded Bounce extension and exact former bare-group refusal disposition are
+documented in [SURFACE_BOUNCE.md](SURFACE_BOUNCE.md). Other unsupported fields are
+not silently dropped; this extension does not broaden contact/engine payloads.
 
 The two exact native Surface.ToElement originals require nonnull returned output
 and field reload; the error-output case also requires no errors/console text.
@@ -30,6 +32,7 @@ All scalar four-ULP checks and direct component <=1e-3 vectors are retained, wit
 actual stdout/stderr child capture. Neither original asserts input Element
 identity, so no origin equivalence or generic DOM layer is needed.
 
+The following observations describe the historical pre-Bounce Surface increment.
 The helper regenerates two native fixtures byte for byte, replays 34 native
 inputs and sends 17 actual Rust outputs through the native loader. These cover
 all supported groups/masks, finite endpoints, signed zero, subnormal directions,

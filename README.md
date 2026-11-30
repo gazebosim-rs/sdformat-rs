@@ -57,7 +57,9 @@ The sensor's literal XML type remains available as `kind`; `effective_type()`
 provides the native classification for parsed sensor kinds, including legacy
 GPS and GPU/CPU lidar aliases. Seven additional native-known fixture types
 retain their envelope with `SensorConfig::Unconfigured`; family payloads
-and runtime behavior remain pending. A bounded custom-sensor extension retains
+and runtime behavior remain pending. LogicalCamera also retains one exact opaque
+[configuration child](docs/LOGICAL_CAMERA_ENVELOPE.md) for validation by its
+consumer, without a typed Camera or runtime implementation. A bounded custom-sensor extension retains
 one vendor element name, its direct text parameters and exact raw subtree;
 full mutable Element and extension grammar remain pending.
 
@@ -189,6 +191,9 @@ fallback; evidence labels empty and comment-only source diffs explicitly.
 
 Bounded Collision metadata can be read and emitted independently; see
 [the Collision XML contract](docs/COLLISION_XML.md).
+
+Optional owned Surface Bounce metadata preserves declaration presence, schema
+defaults and source without configuring physics; see [its bounded contract](docs/SURFACE_BOUNCE.md).
 
 The world-merge metadata boundary is documented in
 [WORLD_MERGE_EXTENSIONS.md](docs/WORLD_MERGE_EXTENSIONS.md).

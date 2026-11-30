@@ -270,6 +270,38 @@ fn remaining_surface_schema_is_explicit_and_native_scalar_prefixes_are_supported
         "<surface><contact><ode/></contact></surface>",
         "<surface><friction><ode unknown='1'/></friction></surface>",
     ] {
+        if xml == "<surface><bounce/></surface>" {
+            let sdf = document(xml).unwrap();
+            let surface = &sdf.models[0].links[0].collisions[0].surface;
+            let bounce = surface.bounce.as_ref().unwrap();
+            assert_eq!(bounce.restitution_coefficient, 0.);
+            assert_eq!(bounce.threshold, 100000.);
+            assert_eq!(
+                bounce.source,
+                Some(Source {
+                    uri: "surface-source".into(),
+                    line: 1,
+                    column: 108,
+                })
+            );
+            assert_eq!(
+                surface.source,
+                Some(Source {
+                    uri: "surface-source".into(),
+                    line: 1,
+                    column: 99,
+                })
+            );
+            assert_eq!(observed(surface), observed(&Surface::default()));
+            let emitted = surface.to_xml().unwrap();
+            let restored = document(&emitted).unwrap();
+            let restored = &restored.models[0].links[0].collisions[0].surface;
+            assert_eq!(restored.bounce, surface.bounce);
+            assert_eq!(restored.source, surface.source);
+            assert_eq!(observed(restored), observed(surface));
+            assert_eq!(restored.to_xml().unwrap(), emitted);
+            continue;
+        }
         assert_eq!(document(xml).unwrap_err().code, ErrorCode::Unsupported);
     }
     let xml = "<surface><friction><ode><mu>0.6tail</mu></ode></friction></surface>";

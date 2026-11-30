@@ -21,6 +21,55 @@ fn native_inputs_and_actual_outputs_keep_all_supported_fields() {
     }
     for row in data {
         let result = load_surface_str(row["xml"].as_str().unwrap(), "surface.xml");
+        if row["id"] == "bounce"
+            && row["xml"] == "<surface><bounce/></surface>"
+            && row["gap_code"] == "Unsupported"
+        {
+            // This exact former subset refusal now retains owned Bounce metadata.
+            // The unchanged corpus still supplies the actual native DOM projection.
+            let value = result.unwrap();
+            let bounce = value.bounce.as_ref().unwrap();
+            assert_eq!(bounce.restitution_coefficient, 0.);
+            assert_eq!(bounce.threshold, 100000.);
+            assert_eq!(
+                bounce.source,
+                Some(Source {
+                    uri: "surface.xml".into(),
+                    line: 1,
+                    column: 10,
+                })
+            );
+            assert_eq!(
+                value.source,
+                Some(Source {
+                    uri: "surface.xml".into(),
+                    line: 1,
+                    column: 1,
+                })
+            );
+            let native: Vec<_> = row["native"]["stdout"]
+                .as_str()
+                .unwrap()
+                .split_whitespace()
+                .map(str::to_owned)
+                .collect();
+            assert_eq!(projection::projection(&value), native);
+            let xml = value.to_xml().unwrap();
+            let restored = load_surface_str(&xml, "bounce-roundtrip.xml").unwrap();
+            let bounce = restored.bounce.as_ref().unwrap();
+            assert_eq!(bounce.restitution_coefficient, 0.);
+            assert_eq!(bounce.threshold, 100000.);
+            assert_eq!(
+                bounce.source,
+                Some(Source {
+                    uri: "bounce-roundtrip.xml".into(),
+                    line: 1,
+                    column: 10,
+                })
+            );
+            assert_eq!(projection::projection(&restored), native);
+            continue;
+        }
         if let Some(gap) = row.get("gap_code") {
             let code = match gap.as_str().unwrap() {
                 "Unsupported" => ErrorCode::Unsupported,

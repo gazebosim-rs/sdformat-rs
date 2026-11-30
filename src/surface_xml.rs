@@ -30,8 +30,22 @@ fn vector(value: [f64; 3]) -> Result<String, Diagnostic> {
     ))
 }
 impl Surface {
-    /// Emit the supported masks and friction groups; origin metadata is unchanged.
+    /// Emit supported masks, friction and optional bounce; origin metadata is unchanged.
     pub fn to_xml(&self) -> Result<String, Diagnostic> {
+        let bounce = self
+            .bounce
+            .as_ref()
+            .map(|value| {
+                if value.restitution_coefficient > 1. {
+                    return Err(error());
+                }
+                let coefficient = value.restitution_coefficient;
+                let restitution = scalar("restitution_coefficient", coefficient, true)?;
+                let threshold = scalar("threshold", value.threshold, false)?;
+                Ok(format!("<bounce>{restitution}{threshold}</bounce>"))
+            })
+            .transpose()?
+            .unwrap_or_default();
         let category = self
             .contact
             .category_bitmask
@@ -69,7 +83,7 @@ impl Surface {
                 scalar("slip",v.ode_slip,false)?))
         }).transpose()?.unwrap_or_default();
         Ok(format!(
-            "<surface><contact><collide_bitmask>{}</collide_bitmask>{category}</contact><friction>{ode}{bullet}{torsional}</friction></surface>",
+            "<surface>{bounce}<contact><collide_bitmask>{}</collide_bitmask>{category}</contact><friction>{ode}{bullet}{torsional}</friction></surface>",
             self.contact.collide_bitmask
         ))
     }

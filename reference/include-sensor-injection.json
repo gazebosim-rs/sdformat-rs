@@ -1,5 +1,5 @@
 {
-  "state": "SUPPORTED_NATIVE_COMPARISON_PASSED_TWO_STAGED_STRICT_SOURCE_FAILURES_MODULE_IMPORT_CORRECTION_AUTHORED",
+  "state": "SUPPORTED_NATIVE_COMPARISON_AND_6658_LOCAL_STAGED_DATA_CLEAR_FACTUAL_METADATA_HOOK_PENDING",
   "producer_basis": "9c221fb43ca931b25412f1f1b7773f2be83d6988",
   "native_revision": "1249805d9fceeff94ca1fe63e26ab9c051cea24e",
   "native_Source": [
@@ -77,8 +77,8 @@
     }
   ],
   "native_execution": true,
-  "formatter": false,
-  "tests": false,
+  "formatter": true,
+  "tests": true,
   "qualification": false,
   "consumer_pin_adoption": false,
   "native_comparison_Source": {
@@ -117,7 +117,7 @@
     "protected_inputs_unchanged": true,
     "Rust_or_staged_qualification": false
   },
-  "current_Source_role": "Minimal same-variant import move independently reviewed by Root; one affected formatter0; full staged retry pending, no qualification.",
+  "current_Source_role": "Unchanged Rust passed the ordinary staged cycle at 6658a5f3 and independent retained local DATA review. Current documentation/ledger corrections await their required metadata-only staged hook; hosted CI, independent official DATA and consumer pin adoption remain pending.",
   "retained_staged_failure": {
     "tree": "fabe686615b4225a709e0a83ea46e67547e7476d",
     "parent": "9c221fb43ca931b25412f1f1b7773f2be83d6988",
@@ -140,21 +140,21 @@
       "new_injection_cases_passed": 8
     },
     "production_coverage": {
-      "files": 41,
+      "files": 38,
       "lines": {
-        "covered": 9342,
-        "count": 9399
+        "covered": 9249,
+        "count": 9304
       },
       "regions": {
-        "covered": 14899,
-        "count": 15205
+        "covered": 14677,
+        "count": 14981
       }
     },
     "changed_measured_DA": {
       "covered": 148,
       "count": 153
     },
-    "coverage_scope": "Retained production-only and changed-DA numerical observations; strict source gate failed, no completed staged qualification. Dependency-inclusive LLVM totals are not production metrics.",
+    "coverage_scope": "Normalized production Source paths only, matching the unchanged gate Path.resolve selection. Changed-DA observations remain numerical only because this attempt failed strict source classification.",
     "packet": "artifacts/failed-staged/fabe686615b4225a709e0a83ea46e67547e7476d-tc9s4_xw",
     "command_result": "artifacts/include-sensor-final/staged-command.json",
     "qualification": false
@@ -168,9 +168,10 @@
     "syntax_helper_classifier_profiles_thresholds_unchanged": true,
     "independent_Source_review_complete": true,
     "formatter_run": true,
-    "checks_run": false,
+    "checks_run": true,
     "native_replay_run": false,
-    "formatter_exit_code": 0
+    "formatter_exit_code": 0,
+    "successful_staged_commit": "6658a5f31255e06d64c47080e77d05fe902fdfc5"
   },
   "historical_first_source_correction": {
     "private_methods_in_existing_Parser": 3,
@@ -209,14 +210,14 @@
       "new_injection_cases_passed": 8
     },
     "production_coverage": {
-      "files": 40,
+      "files": 37,
       "lines": {
-        "covered": 9343,
-        "count": 9400
+        "covered": 9250,
+        "count": 9305
       },
       "regions": {
-        "covered": 14914,
-        "count": 15220
+        "covered": 14692,
+        "count": 14996
       }
     },
     "changed_measured_DA": {
@@ -226,7 +227,107 @@
     "packet": "artifacts/failed-staged/e3f8b39d14c4f69939d485bde7b4f51f4781cf98-970d7xeq",
     "command_result": "artifacts/include-sensor-final/staged-corrected-command.json",
     "confirmed_Source_cause": "Local use ErrorCode::Missing inside ImplItemFn is not admitted by unchanged classifier; top-level use and else delimiter have existing Source support. No additional available test/compiler failure.",
-    "qualification": false
+    "qualification": false,
+    "coverage_scope": "Normalized production Source paths only, matching the unchanged gate Path.resolve selection. Changed-DA observations remain numerical only because this attempt failed strict source classification."
   },
-  "historical_local_use_review_claim": "The prior review said the local Missing import had explicit declaration support; retained e3f8 evidence and unchanged helper Source establish that claim was mistaken."
+  "historical_local_use_review_claim": "The prior review said the local Missing import had explicit declaration support; retained e3f8 evidence and unchanged helper Source establish that claim was mistaken.",
+  "production_coverage_label_correction": {
+    "cause": "Earlier documentation selected lexical src/ paths and incorrectly included src/../tests/private/auto_cylinder.rs, auto_rotation.rs and joint_scope.rs. The unchanged gate resolves paths with Path.resolve and excluded those test files correctly.",
+    "historical_mislabeled_projections": [
+      {
+        "tree": "fabe686615b4225a709e0a83ea46e67547e7476d",
+        "previous_mislabeled_lexical_projection": {
+          "files": 41,
+          "lines": {
+            "covered": 9342,
+            "count": 9399
+          },
+          "regions": {
+            "covered": 14899,
+            "count": 15205
+          }
+        }
+      },
+      {
+        "tree": "e3f8b39d14c4f69939d485bde7b4f51f4781cf98",
+        "previous_mislabeled_lexical_projection": {
+          "files": 40,
+          "lines": {
+            "covered": 9343,
+            "count": 9400
+          },
+          "regions": {
+            "covered": 14914,
+            "count": 15220
+          }
+        }
+      }
+    ],
+    "raw_retained_records_unchanged": true,
+    "gate_and_thresholds_unchanged": true,
+    "changed_DA_counts_unchanged": true
+  },
+  "retained_successful_staged_cycle": {
+    "commit": "6658a5f31255e06d64c47080e77d05fe902fdfc5",
+    "tree": "99bb4b7557e85dc3c341b837333d5afb2ec87e94",
+    "parent": "9c221fb43ca931b25412f1f1b7773f2be83d6988",
+    "Root_exit": 0,
+    "Git_exit": 0,
+    "elapsed_seconds": 522.0520870469627,
+    "guard_faults": [],
+    "source_digest": "d589136ed2c0c8a8a14ae8957b0c3dbdc21c8a66c61cc33215df6297d8171a39",
+    "packet": "artifacts/staged/99bb4b7557e85dc3c341b837333d5afb2ec87e94",
+    "command_result": "artifacts/include-sensor-final/staged-module-import-command.json",
+    "Python_tests": {
+      "count": 59,
+      "result": "OK",
+      "seconds": 286.616
+    },
+    "Rust_harness_summaries": 221,
+    "Rust_test_observations": {
+      "passed": 761,
+      "failed": 0,
+      "ignored": 0,
+      "new_injection_cases_passed": 8
+    },
+    "production_coverage": {
+      "files": 37,
+      "lines": {
+        "covered": 9250,
+        "count": 9305
+      },
+      "regions": {
+        "covered": 14692,
+        "count": 14996
+      }
+    },
+    "strict_changed_lines": {
+      "covered": 150,
+      "count": 155,
+      "mode": "parent-diff",
+      "status": "measured"
+    },
+    "full_source_lines": {
+      "covered": 8838,
+      "count": 8877
+    },
+    "independent_retained_local_DATA_review": "CLEAR; actual HEAD/tree/parent and clean Source, source digest, retained tests and normalized coverage join the ordinary evidence; no workload replay.",
+    "hosted_CI": null,
+    "independent_official_DATA": null,
+    "consumer_pin_adoption": false
+  },
+  "current_factual_metadata_correction": {
+    "scope": [
+      "docs/STATUS.md",
+      "docs/INCLUDE_SENSOR_INJECTION.md",
+      "reference/include-sensor-injection.json"
+    ],
+    "Rust_tests_tools_gates_native_fixtures_unchanged": true,
+    "raw_evidence_unchanged": true,
+    "formatter_needed": false,
+    "metadata_only_staged_hook_run": false,
+    "hosted_CI_pending": true,
+    "independent_official_DATA_pending": true,
+    "review_json_owned_by_Root": true
+  }
 }

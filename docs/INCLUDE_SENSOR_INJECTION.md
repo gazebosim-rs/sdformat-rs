@@ -56,10 +56,12 @@ rendering, water acquisition and DVL runtime qualification remain separate.
 The Source basis is qualified producer `9c221fb4`. Whole Source review and one
 Rust formatter preceded the first staged attempt. The first native comparator
 failed as recorded below; its reviewed correction passed all four accepted
-native cases with unchanged inputs and strict linkage. The subsequent ordinary
-staged hook failed the strict changed-source executable-line check. Its retained
-Rust and Python test observations do not establish staged qualification. The
-ordinary staged gate, coverage and exact hosted qualification precede acceptance
+native cases with unchanged inputs and strict linkage. Two subsequent ordinary
+staged attempts failed the strict changed-source executable-line check. The
+reviewed module-import correction then passed the ordinary staged cycle at
+`6658a5f3`, and independent retained local DATA review is clear. The factual
+documentation corrections recorded here require their own metadata-only staged
+hook. Exact hosted CI and independent official DATA still precede acceptance
 or any consumer pin adoption. The existing original-test inventory is unchanged.
 
 The same existing Rust control consumes
@@ -105,11 +107,12 @@ The first ordinary staged attempt on tree `fabe686615b4225a709e0a83ea46e67547e74
 retired with Root/Git exit 1 after 597.066421 seconds, no guard faults and unchanged
 parent `9c221fb4`. Its retained log reports 59 Python tests OK and 221 Rust harness
 summaries totaling 761 passed, zero failed and zero ignored, including all eight
-new declarations. Production-only coverage is 9342/9399 lines and 14899/15205
-regions; changed measured DA rows are 148/153. LLVM totals that include dependencies
-are not these production metrics. Despite those numerical observations, the strict
+new declarations. Normalized production-only coverage is 9249/9304 lines and
+14677/14981 regions across 38 files; changed measured DA rows are 148/153. LLVM
+totals that include dependencies are not these production metrics. Despite those numerical observations, the strict
 syntax gate rejected added rows without instrumented executable-line evidence;
-no completed staged evidence, commit, hosted pass or consumer adoption exists.
+that attempt has no completed staged evidence, commit, hosted pass or consumer
+adoption.
 Logs and coverage remain in `artifacts/include-sensor-final` and the original
 `artifacts/failed-staged/fabe686615b4225a709e0a83ea46e67547e7476d-tc9s4_xw`.
 
@@ -131,7 +134,7 @@ retired with Root/Git exit 1 after 558.055681 seconds, no guard faults and uncha
 parent/HEAD `9c221fb4`. Its retained observations are 59 Python tests OK in
 326.954 seconds and 221 Rust summaries totaling 761 passed, zero failed and zero
 ignored. All eight injection cases passed. Production-only coverage is
-9343/9400 lines and 14914/15220 regions across 40 files; changed measured DA is
+9250/9305 lines and 14692/14996 regions across 37 files; changed measured DA is
 150/155. The strict changed-source classifier still failed, so these counts are
 not completed staged evidence or qualification. The original second packet is
 `artifacts/failed-staged/e3f8b39d14c4f69939d485bde7b4f51f4781cf98-970d7xeq`;
@@ -145,5 +148,36 @@ support was mistaken. The current minimal correction moves the exact same
 variant import to ordinary module scope. The error call, message, evaluation
 order, bounds, spans and every test/fixture/native input are unchanged. No syntax
 helper, classifier, exclusion, threshold or assertion is changed. This corrected
-Source is awaiting independent review, one affected formatter and the ordinary
-staged cycle; no checks or native replay have run on it.
+Source passed independent review, one affected formatter and the ordinary
+staged cycle recorded below. No additional native replay was needed for this
+import-only correction; the four-case native result and its protected inputs
+remain unchanged.
+
+The earlier documentation mislabeled lexical `src/` coverage projections as
+production-only: 41 files, 9342/9399 lines and 14899/15205 regions for `fabe6866`,
+and 40 files, 9343/9400 lines and 14914/15220 regions for `e3f8b39d`. Those
+projections included `src/../tests/private/auto_cylinder.rs`, `auto_rotation.rs`
+and `joint_scope.rs`. The unchanged gate uses `Path.resolve()` and correctly
+excluded those test files. The normalized production totals above correct the
+labels; the original raw packets, changed-DA counts, gate and thresholds are
+unchanged. The ledger retains the superseded projections explicitly as errata.
+
+The ordinary staged cycle on tree
+`99bb4b7557e85dc3c341b837333d5afb2ec87e94` completed with Root/Git exit 0 in
+522.0520870469627 seconds, no guard faults, and commit
+`6658a5f31255e06d64c47080e77d05fe902fdfc5` over unchanged parent `9c221fb4`.
+Its retained log records 59 Python tests OK in 286.616 seconds and 221 Rust
+summaries totaling 761 passed, zero failed and zero ignored, including all eight
+injection cases. Normalized production coverage is 9250/9305 lines and
+14692/14996 regions across 37 files. Strict changed-line coverage is 150/155;
+full-Source line coverage is 8838/8877. The packet is
+`artifacts/staged/99bb4b7557e85dc3c341b837333d5afb2ec87e94`, with actual command
+outcome in `artifacts/include-sensor-final/staged-module-import-command.json`.
+
+Independent retained local DATA review confirms the actual HEAD/tree/parent,
+clean Source, matching source digest, test observations and normalized coverage;
+it did not replay the workload. This local proof applies to the unchanged Rust
+at `6658a5f3`. The present documentation/ledger correction has not run its required
+metadata-only staged hook. Hosted CI, independent official DATA, acceptance and
+consumer pin adoption remain pending. No Rust, test, tool, gate, native input or
+fixture changes accompany this correction; no additional formatter is needed.

@@ -1,8 +1,8 @@
 {
   "decision": "approved",
-  "author": "/root/tracker_update (implementation and module-scope import correction)",
-  "reviewer": "/root (whole source and second-failure correction), /root/depth_output (prior complete correction)",
-  "protected_digest": "244f414c6c5d13f7955522da2cae5175b4bcf7d9b76d0cd4fe772bb79a8dc952",
+  "author": "/root/tracker_update (feature and factual metadata correction)",
+  "reviewer": "/root (whole source, factual normalization correction and unchanged runtime binding), /root/depth_output (prior complete source review)",
+  "protected_digest": "e100ba5e8b61506b6d12077cd41919d69a25f9ec61668d9b23e17354756b3959",
   "scope": "Bounded add-custom-sensor include injection over qualified 9c221fb4; eight Rust controls and four new native supported-subset observations.",
   "checks": [
     "Independent review covered the complete fifteen-path implementation, regression source, fixtures, native comparator and documentation. All pending target/name/configuration checks precede mutation; original sources, frames, include overrides and nested vendor bytes remain intact.",
@@ -12,10 +12,11 @@
     "Root independently reviewed the complete native-comparator failure correction: sensor-to-model plus model-default-parent Pose3 composition follows actual scoped graphs, preserves all oracles, emits native errors and records exits before assertions. Original driver failure remains nonzero; its unrecorded child exit stays unknown. No Rust source changed, so the existing formatter result applies unchanged.",
     "Corrected native driver actually passed four supported cases. Independent tracker_update retained-data/status review confirmed all five command records exit0, no timeouts/diagnostics, exact output sizes, unchanged shared oracles and ten-library custody. Rust/staged/hosted qualification remains unrun. Root factual status updates independently reviewed clear.",
     "After the preserved597.066s strict-source failure, independent depth_output whole review cleared all three helper relocations into the existing Parser impl, validated-range reader loop, exact Token::span root stripping and unchanged bounds/error order. All8controls, native helper/oracles/fixtures, verifier, policies and thresholds remain unchanged. Attribution wording accurately separates coordinator-observed selected API metadata from absent raw response and unauthenticated remote file bytes.",
-    "The earlier claim that a local Missing import had explicit declaration support was mistaken, as preserved e3f8 failure establishes. Root independently reviewed the entire available row inventory and minimal correction: exactly the same Missing import moves to module scope, with unchanged error call/message/order and all8tests/native fixtures/gate bytes. One affected pinned1.94.1 formatter completed0 (2679fc/0.482142014s), moving only this module use into canonical import order; Root independently reviewed that exact diff. No test/native/RAW replay preceded the normal retry."
+    "The earlier claim that a local Missing import had explicit declaration support was mistaken, as preserved e3f8 failure establishes. Root independently reviewed the entire available row inventory and minimal correction: exactly the same Missing import moves to module scope, with unchanged error call/message/order and all8tests/native fixtures/gate bytes. One affected pinned1.94.1 formatter completed0 (2679fc/0.482142014s), moving only this module use into canonical import order; Root independently reviewed that exact diff. No test/native/RAW replay preceded the normal retry.",
+    "Root independently reviewed all three factual metadata paths against actual6658 normal0 and normalized gate evidence. Prior lexical src/../tests/private projections were mislabeled as production; retained raw records are preserved and corrected normalized counts match unchanged Path.resolve gate. Actual6658 Rust/test/tool/fixture/native bytes and source digest are unchanged. No formatter/native/RAW replay is needed; normal hook remains mandatory for this metadata commit."
   ],
   "remaining": [
-    "One ordinary affected staged hook after this complete reviewed correction; no success claimed.",
-    "Independent local data review, exact hosted CI and official audit before adoption or Main publication."
+    "Required ordinary hook for this complete factual metadata correction, followed by independent retained DATA.",
+    "Exact hosted CI and official audit before consumer adoption or Main publication."
   ]
 }

@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -326,11 +327,16 @@ class PrivateTupleEnumEndToEndTests(unittest.TestCase):
         repository = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp); (root / 'src').mkdir()
-            build = subprocess.run(
-                ['cargo', 'test', '--locked', '--offline', '--test', 'coverage_syntax',
-                 '--no-run', '--message-format=json'],
-                cwd=repository, env=dict(os.environ, CARGO_TARGET_DIR=str(root / 'cargo-target')),
-                capture_output=True, text=True, check=True)
+            try:
+                build = subprocess.run(
+                    ['cargo', 'test', '--locked', '--offline', '--test', 'coverage_syntax',
+                     '--no-run', '--message-format=json'],
+                    cwd=repository, env=dict(os.environ, CARGO_TARGET_DIR=str(root / 'cargo-target')),
+                    capture_output=True, text=True, check=True)
+            except subprocess.CalledProcessError as error:
+                print(error.stdout or '', end='', flush=True)
+                print(error.stderr or '', end='', file=sys.stderr, flush=True)
+                raise
             artifacts = [json.loads(line) for line in build.stdout.splitlines() if line.startswith('{')]
             helpers = [item['executable'] for item in artifacts
                        if item.get('reason') == 'compiler-artifact'

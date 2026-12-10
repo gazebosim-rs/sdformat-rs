@@ -3,8 +3,9 @@
 //! Bounded URDF admission and conversion; resource and runtime work stay external.
 use crate::xml::{Document, Node};
 use crate::{Diagnostic, ErrorCode, NoResources, Sdf, Source};
+use petgraph::{algo::toposort, graphmap::DiGraphMap};
 use quick_xml::escape::escape;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, VecDeque};
 
 /// Converted SDF and distinct immutable input/conversion snapshots.
 #[derive(Debug)]
@@ -377,11 +378,37 @@ fn admit_extensions(
     }
     Ok(extensions)
 }
-struct Articulation {
+#[derive(Clone)]
+struct AdmittedJoint {
+    name: String,
     parent: String,
     child: String,
-    extension_link: String,
     limit: bool,
+}
+impl AdmittedJoint {
+    fn new(name: &str, parent: &str, child: &str, limit: bool) -> Self {
+        Self {
+            name: name.into(),
+            parent: parent.into(),
+            child: child.into(),
+            limit,
+        }
+    }
+}
+struct Articulation {
+    root: String,
+    // Breadth-first, with siblings in original joint-declaration order.
+    joints: Vec<AdmittedJoint>,
+    extension_link: String,
+}
+impl Articulation {
+    fn new(root: &str, joints: Vec<AdmittedJoint>, extension_link: &str) -> Self {
+        Self {
+            root: root.into(),
+            joints,
+            extension_link: extension_link.into(),
+        }
+    }
 }
 fn admit_articulation(
     root: Node<'_, '_>,
@@ -392,7 +419,7 @@ fn admit_articulation(
         uri,
         &["link", "joint", "gazebo"],
         &["name", "version"],
-        &["link", "gazebo"],
+        &["link", "joint", "gazebo"],
     )?;
     required(root, uri, "name")?;
     if root.attribute("version").is_some_and(|v| v != "1.0") {
@@ -404,22 +431,113 @@ fn admit_articulation(
         ));
     }
     let links: Vec<_> = root.children().filter(|n| n.has_tag_name("link")).collect();
-    for link in &links {
-        admit_link(*link, uri)?;
-    }
-    let names = [
-        required(links[0], uri, "name")?,
-        required(links[1], uri, "name")?,
-    ];
-    if names[0] == names[1] {
+    let joint_nodes: Vec<_> = root
+        .children()
+        .filter(|n| n.has_tag_name("joint"))
+        .collect();
+    if !(2..=32).contains(&links.len()) || joint_nodes.len() != links.len() - 1 {
         return Err(error(
-            links[1],
+            root,
             uri,
-            ErrorCode::InvalidValue,
-            "duplicate URDF link name",
+            ErrorCode::Unsupported,
+            "URDF trees require 2..32 links and exactly one fewer joints",
         ));
     }
-    let joint = child(root, "joint").unwrap();
+    let mut names = Vec::with_capacity(links.len());
+    let mut graph: DiGraphMap<&str, ()> = DiGraphMap::new();
+    for link in &links {
+        admit_link(*link, uri)?;
+        let name = required(*link, uri, "name")?;
+        if names.contains(&name) {
+            return Err(error(
+                *link,
+                uri,
+                ErrorCode::InvalidValue,
+                "duplicate URDF link name",
+            ));
+        }
+        names.push(name);
+        graph.add_node(name);
+    }
+    let mut joints = Vec::with_capacity(joint_nodes.len());
+    let mut joint_names = BTreeSet::new();
+    let mut children = BTreeSet::new();
+    for node in joint_nodes {
+        let joint = admit_joint(node, &names, uri)?;
+        if names.contains(&joint.name.as_str()) || !joint_names.insert(joint.name.clone()) {
+            return Err(error(
+                node,
+                uri,
+                ErrorCode::DuplicateName,
+                "URDF link and joint names must be distinct",
+            ));
+        }
+        if !children.insert(joint.child.clone()) {
+            return Err(error(
+                node,
+                uri,
+                ErrorCode::InvalidValue,
+                "a URDF tree link may have only one parent joint",
+            ));
+        }
+        joints.push(joint);
+    }
+    for joint in &joints {
+        graph.add_edge(joint.parent.as_str(), joint.child.as_str(), ());
+    }
+    toposort(&graph, None).map_err(|cycle| {
+        let node = links[names
+            .iter()
+            .position(|name| *name == cycle.node_id())
+            .unwrap()];
+        error(
+            node,
+            uri,
+            ErrorCode::Cycle,
+            "URDF joint tree contains a cycle",
+        )
+    })?;
+    // With N-1 edges, indegree <= 1 and no cycles, every link belongs to the
+    // unique root's tree. Keep output order independent of graph iteration.
+    let root_name = *names
+        .iter()
+        .find(|name| !children.contains(**name))
+        .unwrap();
+    let mut pending = VecDeque::from([root_name]);
+    let mut ordered = Vec::with_capacity(joints.len());
+    while let Some(parent) = pending.pop_front() {
+        for joint in joints.iter().filter(|joint| joint.parent == parent) {
+            pending.push_back(joint.child.as_str());
+            ordered.push(joint.clone());
+        }
+    }
+    let target = if let Some(gazebo) = child(root, "gazebo") {
+        let name = required(gazebo, uri, "reference")?;
+        links
+            .iter()
+            .copied()
+            .find(|link| link.attribute("name") == Some(name))
+            .ok_or_else(|| {
+                error(
+                    gazebo,
+                    uri,
+                    ErrorCode::UnknownReference,
+                    "Gazebo reference must name a declared link",
+                )
+            })?
+    } else {
+        links[0]
+    };
+    let extensions = admit_extensions(root, target, uri)?;
+    let extension_link = required(target, uri, "name")?;
+    let articulation = Articulation::new(root_name, ordered, extension_link);
+    Ok((articulation, extensions))
+}
+fn admit_joint(
+    joint: Node<'_, '_>,
+    names: &[&str],
+    uri: &str,
+) -> Result<AdmittedJoint, Diagnostic> {
     allowed(
         joint,
         uri,
@@ -427,13 +545,13 @@ fn admit_articulation(
         &["name", "type"],
         &[],
     )?;
-    required(joint, uri, "name")?;
+    let name = required(joint, uri, "name")?;
     if required(joint, uri, "type")? != "continuous" {
         return Err(error(
             joint,
             uri,
             ErrorCode::Unsupported,
-            "only one continuous URDF joint is supported",
+            "only continuous URDF joints are supported",
         ));
     }
     let mut endpoints = Vec::new();
@@ -506,32 +624,11 @@ fn admit_articulation(
             }
         }
     }
-    let target = if let Some(gazebo) = child(root, "gazebo") {
-        let name = required(gazebo, uri, "reference")?;
-        links
-            .iter()
-            .copied()
-            .find(|link| link.attribute("name") == Some(name))
-            .ok_or_else(|| {
-                error(
-                    gazebo,
-                    uri,
-                    ErrorCode::UnknownReference,
-                    "Gazebo reference must name one of the two links",
-                )
-            })?
-    } else {
-        links[0]
-    };
-    let extensions = admit_extensions(root, target, uri)?;
-    Ok((
-        Articulation {
-            parent: endpoints[0].into(),
-            child: endpoints[1].into(),
-            extension_link: required(target, uri, "name")?.into(),
-            limit: limit.is_some(),
-        },
-        extensions,
+    Ok(AdmittedJoint::new(
+        name,
+        endpoints[0],
+        endpoints[1],
+        limit.is_some(),
     ))
 }
 fn decimal(value: f64) -> String {
@@ -668,13 +765,8 @@ fn convert(
         escape(&robot.name)
     );
     if let Some(admitted) = articulation {
-        if robot.links.len() != 2 || robot.joints.len() != 1 {
-            return None;
-        }
-        let joint = robot.joints.first()?;
-        if joint.joint_type != urdf_rs::JointType::Continuous
-            || joint.parent.link != admitted.parent
-            || joint.child.link != admitted.child
+        if robot.links.len() != admitted.joints.len() + 1
+            || robot.joints.len() != admitted.joints.len()
         {
             return None;
         }
@@ -686,45 +778,54 @@ fn convert(
                 &empty
             }
         };
-        let parent = robot
-            .links
-            .iter()
-            .find(|link| link.name == admitted.parent)?;
-        let child = robot
-            .links
-            .iter()
-            .find(|link| link.name == admitted.child)?;
-        xml += &link_xml(parent, extension(&parent.name), None)?;
-        xml += &format!(
-            "<joint name=\"{}\" type=\"revolute\"><pose relative_to=\"{}\">{}</pose>{}{}<axis>{}<limit>",
-            escape(&joint.name),
-            escape(&joint.parent.link),
-            coordinates(&joint.origin),
-            element("parent", &joint.parent.link),
-            element("child", &joint.child.link),
-            element(
-                "xyz",
-                &joint
-                    .axis
-                    .xyz
-                    .iter()
-                    .map(|v| decimal(*v))
-                    .collect::<Vec<_>>()
-                    .join(" ")
-            )
-        );
-        // urdf-rs has zero-valued limit defaults even when no URDF limit exists.
-        if admitted.limit {
-            xml += &element("effort", &decimal(joint.limit.effort));
-            xml += &element("velocity", &decimal(joint.limit.velocity));
+        let root = robot.links.iter().find(|link| link.name == admitted.root)?;
+        xml += &link_xml(root, extension(&root.name), None)?;
+        for admitted_joint in &admitted.joints {
+            let joint = robot
+                .joints
+                .iter()
+                .find(|joint| joint.name == admitted_joint.name)?;
+            if joint.joint_type != urdf_rs::JointType::Continuous
+                || joint.parent.link != admitted_joint.parent
+                || joint.child.link != admitted_joint.child
+            {
+                return None;
+            }
+            let child = robot
+                .links
+                .iter()
+                .find(|link| link.name == admitted_joint.child)?;
+            xml += &format!(
+                "<joint name=\"{}\" type=\"revolute\"><pose relative_to=\"{}\">{}</pose>{}{}<axis>{}<limit>",
+                escape(&joint.name),
+                escape(&joint.parent.link),
+                coordinates(&joint.origin),
+                element("parent", &joint.parent.link),
+                element("child", &joint.child.link),
+                element(
+                    "xyz",
+                    &joint
+                        .axis
+                        .xyz
+                        .iter()
+                        .map(|v| decimal(*v))
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                )
+            );
+            // urdf-rs has zero-valued limit defaults even when no URDF limit exists.
+            if admitted_joint.limit {
+                xml += &element("effort", &decimal(joint.limit.effort));
+                xml += &element("velocity", &decimal(joint.limit.velocity));
+            }
+            xml += "</limit><dynamics>";
+            if let Some(dynamics) = &joint.dynamics {
+                xml += &element("damping", &decimal(dynamics.damping));
+                xml += &element("friction", &decimal(dynamics.friction));
+            }
+            xml += "</dynamics></axis></joint>";
+            xml += &link_xml(child, extension(&child.name), Some(&joint.name))?;
         }
-        xml += "</limit><dynamics>";
-        if let Some(dynamics) = &joint.dynamics {
-            xml += &element("damping", &decimal(dynamics.damping));
-            xml += &element("friction", &decimal(dynamics.friction));
-        }
-        xml += "</dynamics></axis></joint>";
-        xml += &link_xml(child, extension(&child.name), Some(&joint.name))?;
     } else {
         if robot.links.len() != 1 || !robot.joints.is_empty() {
             return None;
@@ -734,7 +835,7 @@ fn convert(
     xml += "</model></sdf>";
     Some(xml)
 }
-/// Import one bounded URDF link or a two-link continuous-joint model without IO.
+/// Import a rooted URDF tree of 1..32 links and continuous joints without IO.
 /// The SDF view uses an explicit generated URI; original bytes remain separate.
 pub fn load_urdf_str(xml: &str, uri: &str) -> Result<UrdfImport, Diagnostic> {
     let doc = Document::parse(xml).map_err(|e| Diagnostic {
@@ -747,10 +848,9 @@ pub fn load_urdf_str(xml: &str, uri: &str) -> Result<UrdfImport, Diagnostic> {
         message: e.to_string(),
     })?;
     let root = doc.root_element();
-    let pair = root.has_tag_name("robot")
-        && root.children().filter(|n| n.has_tag_name("link")).count() == 2
-        && root.children().filter(|n| n.has_tag_name("joint")).count() == 1;
-    let (articulation, extensions) = if pair {
+    let tree = root.has_tag_name("robot")
+        && root.children().filter(|n| n.has_tag_name("link")).count() > 1;
+    let (articulation, extensions) = if tree {
         let (joint, extensions) = admit_articulation(root, uri)?;
         (Some(joint), extensions)
     } else {

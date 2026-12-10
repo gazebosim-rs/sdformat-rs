@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 import verify
@@ -19,8 +20,13 @@ class UrdfSyntaxEndToEndTests(unittest.TestCase):
             root = Path(temp)
             (root / 'src').mkdir()
             env = dict(os.environ, CARGO_BUILD_JOBS='2', CARGO_TARGET_DIR=str(root / 'target'))
-            build = subprocess.run(['cargo', 'test', '--offline', '--locked', '--test', 'coverage_syntax', '--no-run', '--message-format=json'],
-                                   cwd=ROOT, env=env, capture_output=True, text=True, check=True)
+            try:
+                build = subprocess.run(['cargo', 'test', '--offline', '--locked', '--test', 'coverage_syntax', '--no-run', '--message-format=json'],
+                                       cwd=ROOT, env=env, capture_output=True, text=True, check=True)
+            except subprocess.CalledProcessError as error:
+                print(error.stdout or '', end='', flush=True)
+                print(error.stderr or '', end='', file=sys.stderr, flush=True)
+                raise
             artifacts = [json.loads(line) for line in build.stdout.splitlines() if line.startswith('{')]
             binaries = [item['executable'] for item in artifacts if item.get('reason') == 'compiler-artifact'
                         and item['target']['name'] == 'coverage_syntax' and item.get('executable')]
@@ -105,9 +111,14 @@ class UrdfSyntaxEndToEndTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / 'src').mkdir()
-            build = subprocess.run(['cargo', 'test', '--offline', '--locked', '--test', 'coverage_syntax', '--no-run', '--message-format=json'],
-                                   cwd=ROOT, env=dict(os.environ, CARGO_BUILD_JOBS='2', CARGO_TARGET_DIR=str(root / 'target')),
-                                   capture_output=True, text=True, check=True)
+            try:
+                build = subprocess.run(['cargo', 'test', '--offline', '--locked', '--test', 'coverage_syntax', '--no-run', '--message-format=json'],
+                                       cwd=ROOT, env=dict(os.environ, CARGO_BUILD_JOBS='2', CARGO_TARGET_DIR=str(root / 'target')),
+                                       capture_output=True, text=True, check=True)
+            except subprocess.CalledProcessError as error:
+                print(error.stdout or '', end='', flush=True)
+                print(error.stderr or '', end='', file=sys.stderr, flush=True)
+                raise
             artifacts = [json.loads(line) for line in build.stdout.splitlines() if line.startswith('{')]
             binaries = [item['executable'] for item in artifacts if item.get('reason') == 'compiler-artifact'
                         and item['target']['name'] == 'coverage_syntax' and item.get('executable')]
@@ -179,9 +190,14 @@ class UrdfSyntaxEndToEndTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / 'src').mkdir()
-            build = subprocess.run(['cargo', 'test', '--offline', '--locked', '--test', 'coverage_syntax', '--no-run', '--message-format=json'],
-                                   cwd=ROOT, env=dict(os.environ, CARGO_BUILD_JOBS='2', CARGO_TARGET_DIR=str(root / 'target')),
-                                   capture_output=True, text=True, check=True)
+            try:
+                build = subprocess.run(['cargo', 'test', '--offline', '--locked', '--test', 'coverage_syntax', '--no-run', '--message-format=json'],
+                                       cwd=ROOT, env=dict(os.environ, CARGO_BUILD_JOBS='2', CARGO_TARGET_DIR=str(root / 'target')),
+                                       capture_output=True, text=True, check=True)
+            except subprocess.CalledProcessError as error:
+                print(error.stdout or '', end='', flush=True)
+                print(error.stderr or '', end='', file=sys.stderr, flush=True)
+                raise
             artifacts = [json.loads(line) for line in build.stdout.splitlines() if line.startswith('{')]
             helper = next(item['executable'] for item in artifacts if item.get('reason') == 'compiler-artifact'
                           and item['target']['name'] == 'coverage_syntax' and item.get('executable'))

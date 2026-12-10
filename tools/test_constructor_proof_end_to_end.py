@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 import verify
@@ -25,8 +26,13 @@ class ConstructorProofEndToEndTests(unittest.TestCase):
     def compiled_constructor_case(self, constructor):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp); (root / 'src').mkdir()
-            build = subprocess.run(['cargo', 'test', '--offline', '--locked', '--test', 'coverage_syntax', '--no-run', '--message-format=json'],
-                    cwd=ROOT, env=dict(os.environ, CARGO_TARGET_DIR=str(root / 'cargo-target')), capture_output=True, text=True, check=True)
+            try:
+                build = subprocess.run(['cargo', 'test', '--offline', '--locked', '--test', 'coverage_syntax', '--no-run', '--message-format=json'],
+                        cwd=ROOT, env=dict(os.environ, CARGO_TARGET_DIR=str(root / 'cargo-target')), capture_output=True, text=True, check=True)
+            except subprocess.CalledProcessError as error:
+                print(error.stdout or '', end='', flush=True)
+                print(error.stderr or '', end='', file=sys.stderr, flush=True)
+                raise
             binaries = [json.loads(line)['executable'] for line in build.stdout.split('\n') if line.startswith('{')
                     and json.loads(line).get('reason') == 'compiler-artifact' and json.loads(line)['target']['name'] == 'coverage_syntax'
                     and json.loads(line).get('executable')]
@@ -88,8 +94,13 @@ class ConstructorProofEndToEndTests(unittest.TestCase):
     def test_spherical_enum_and_wildcard_proof_preserves_real_uncovered_code(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp); (root / 'src').mkdir()
-            build = subprocess.run(['cargo', 'test', '--offline', '--locked', '--test', 'coverage_syntax', '--no-run', '--message-format=json'],
-                    cwd=ROOT, env=dict(os.environ, CARGO_TARGET_DIR=str(root / 'cargo-target')), capture_output=True, text=True, check=True)
+            try:
+                build = subprocess.run(['cargo', 'test', '--offline', '--locked', '--test', 'coverage_syntax', '--no-run', '--message-format=json'],
+                        cwd=ROOT, env=dict(os.environ, CARGO_TARGET_DIR=str(root / 'cargo-target')), capture_output=True, text=True, check=True)
+            except subprocess.CalledProcessError as error:
+                print(error.stdout or '', end='', flush=True)
+                print(error.stderr or '', end='', file=sys.stderr, flush=True)
+                raise
             binaries = [json.loads(line)['executable'] for line in build.stdout.split('\n') if line.startswith('{')
                     and json.loads(line).get('reason') == 'compiler-artifact' and json.loads(line)['target']['name'] == 'coverage_syntax'
                     and json.loads(line).get('executable')]

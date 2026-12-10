@@ -80,13 +80,14 @@ errors for advanced retained optics and no rendering or image IO. See
 `Sdf::joint_pose` resolves loaded joint identities with native child-frame default
 and local target scoping. See [its contract](docs/JOINT_SEMANTIC_POSE.md).
 
-A separate `load_urdf_str` imports bounded URDF 1.0 with one link or two links
-and one continuous joint, including positive inertia, primitive visual/collision
-geometry and selected Gazebo material/friction metadata. Its `UrdfImport` owns
+A separate `load_urdf_str` imports bounded URDF 1.0 trees with 1..32 links
+and N-1 continuous joints, including positive inertia, primitive visual/collision
+geometry and one selected Gazebo material/friction block. Its `UrdfImport` owns
 distinct original URDF and generated SDF snapshots; the converted Sdf uses the
-generated source URI. Other joint types, larger graphs, meshes, arbitrary Gazebo
-content and URDF includes remain unsupported. See the [single-link contract](docs/URDF_SINGLE_LINK.md)
-and [continuous-joint contract](docs/URDF_CONTINUOUS_JOINT.md).
+generated source URI. Other joint types, cycles, disconnected graphs, meshes,
+arbitrary Gazebo content and URDF includes remain unsupported. See the
+[tree contract](docs/URDF_TREES.md), [single-link contract](docs/URDF_SINGLE_LINK.md)
+and [retained continuous-pair contract](docs/URDF_CONTINUOUS_JOINT.md).
 
 Scalar and pose-component conversion is qualified for Linux GNU/glibc using an
 owned C locale and native range/prefix semantics. One reviewed FFI module is the

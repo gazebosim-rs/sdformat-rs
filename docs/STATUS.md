@@ -4312,3 +4312,24 @@ official DATA remain pending; consumer pin adoption, final acceptance and broade
 ledger credit are unclaimed. See INCLUDE_SENSOR_INJECTION.md and
 reference/include-sensor-injection.json. Root retains ownership of review.json.
 
+
+
+## R6 bounded URDF trees: Source implementation pending qualification
+
+The isolated R6 candidate extends `load_urdf_str` to 1..32-link rooted,
+connected continuous-joint trees with exactly N-1 edges and deterministic
+root-first breadth-first output. The public API, dependency versions, SDF frame
+algorithms, one/pair behavior, all prior fixtures/native observations and strict
+primitive/inertial/extension/resource boundaries are preserved. The new guide
+[URDF_TREES.md](URDF_TREES.md) records the contract and regression/mutation
+source. New controls cover chains/branches, noncommuting transforms, offsets,
+per-joint metadata, 32-link bounds, topology/grammar/resource refusals and source
+ownership. Existing historical oracles are not regenerated or credited as new
+results. No consumer pin or runtime backend domain is changed.
+
+Tests, lint, builds, strict coverage and hosted qualification have not run for
+this candidate. Independent Source review and the complete maintained producer
+gates/publication are required before a downstream immutable pin. Consumer
+readiness must examine the full producer delta and explicitly handle or refuse
+newly typed metadata such as Bounce; tree import alone does not qualify robot
+simulation.

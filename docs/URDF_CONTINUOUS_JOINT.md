@@ -1,5 +1,9 @@
 # Bounded two-link continuous-joint URDF import
 
+R6 generalizes the current importer to bounded continuous-joint trees; see
+[URDF_TREES.md](URDF_TREES.md). This document retains the original slice's
+subset, evidence and qualification history. Its single/pair behavior is preserved.
+
 `load_urdf_str` additionally admits URDF 1.0 with exactly two distinct ordinary
 links and one `continuous` joint. Each link retains the single-link admission
 rules: required positive physically realizable inertia, optional local inertial

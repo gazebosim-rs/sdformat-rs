@@ -1,5 +1,9 @@
 # Bounded single-link URDF import
 
+R6 generalizes the current importer to bounded continuous-joint trees; see
+[URDF_TREES.md](URDF_TREES.md). This document retains the original slice's
+subset, evidence and qualification history. Its single/pair behavior is preserved.
+
 The same explicit API also admits the separately bounded
 [two-link continuous-joint subset](URDF_CONTINUOUS_JOINT.md). This document
 describes the preserved single-link branch.

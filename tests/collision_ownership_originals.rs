@@ -32,6 +32,7 @@ fn source() -> Source {
 fn default_collision() -> Collision {
     Collision {
         density: None,
+        laser_retro: None,
         name: String::new(),
         pose: Pose::default(),
         geometry: Geometry::Empty,

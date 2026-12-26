@@ -905,6 +905,8 @@ pub struct Collision {
     /// Used by the bounded single origin-box/sphere automatic-inertia loader;
     /// other collision density declarations remain metadata.
     pub density: Option<f64>,
+    /// Intensity a laser sensor reads off this shape; None if not declared.
+    pub laser_retro: Option<f64>,
     pub name: String,
     pub pose: Pose,
     pub geometry: Geometry,

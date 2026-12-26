@@ -43,17 +43,19 @@ impl Collision {
         if p.iter().chain(&q).any(|v| v.is_subnormal()) {
             return Err(error("subnormal pose cannot roundtrip"));
         }
-        let density = match self.density {
-            Some(value) if !value.is_finite() || value.is_subnormal() => {
-                return Err(error("density cannot roundtrip"));
+        let scalar = |name, value| match value {
+            Some(value) if !f64::is_finite(value) || value.is_subnormal() => {
+                Err(error(&format!("{name} cannot roundtrip")))
             }
-            Some(value) => format!("<density>{value}</density>"),
-            None => String::new(),
+            Some(value) => Ok(format!("<{name}>{value}</{name}>")),
+            None => Ok(String::new()),
         };
+        let density = scalar("density", self.density)?;
+        let retro = scalar("laser_retro", self.laser_retro)?;
         let geometry = self.geometry.to_xml()?;
         let surface = self.surface.to_xml()?;
         Ok(format!(
-            "<collision name=\"{}\"><pose relative_to=\"{}\" rotation_format=\"quat_xyzw\">{} {} {} {} {} {} {}</pose>{density}{geometry}{surface}</collision>",
+            "<collision name=\"{}\"><pose relative_to=\"{}\" rotation_format=\"quat_xyzw\">{} {} {} {} {} {} {}</pose>{retro}{density}{geometry}{surface}</collision>",
             escape(name),
             escape(&self.pose.relative_to),
             p[0],

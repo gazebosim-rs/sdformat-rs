@@ -1,17 +1,17 @@
 {
   "decision": "approved",
-  "author": "/root/v1_release_reviewer",
-  "reviewer": "/root",
-  "protected_digest": "d7334d2acc6183b2d897515c78c791965c58dbb118dfe20be9177770ca96b3f1",
-  "scope": "R6 bounded URDF continuous-joint trees over f246d1523a7ae3bb5f5095edcfccc6e17a652403: one to 32 links with deterministic root-first ordering; preserved singleton and pair behavior.",
+  "author": "collision-laser-retro implementation agent",
+  "reviewer": "independent read-only review agent",
+  "protected_digest": "42702ee9c88dfba0d3acede914b30fda79ec96be5d7621e514cbd960f83f1d32",
+  "scope": "Optional Collision::laser_retro over 9d9c8bb1efedc13d0676bf3a078be3374218d1d5: parse, typed field, Collision::to_xml and two tests.",
   "checks": [
-    "Root independently reviewed the nine-path implementation, regression fixture/test source and documentation batch before qualification.",
-    "The bounded conversion preserves existing singleton and pair bytes, primitive/inertial/axis/dynamics rules, extension semantics and resource refusals; no dependencies or public API were added.",
-    "Source assertions cover admitted tree order and bounds, graph failures, joint/axis/geometry/inertia restrictions and retained conversion behavior. No test, lint, build, hosted or performance result is claimed by this receipt.",
-    "Root and /root/v1_package_procedure reviewed the actual E0283 correction and all eight shared Python build captures: the maintained default GraphMap type is explicit, captured compiler channels are printed only on failure, and the same exception and every assertion remain authoritative. No corrected check result is claimed."
+    "The reviewer read the source, tests and documentation, and found one parser, one writer and one Collision construction in src. Includes and merges keep the value; URDF and automatic inertia results are unchanged.",
+    "All nine accepted schema versions declare the element as an optional double. An installed native library, not the pinned one, gave the same loaded values and confirmed that ToElement drops them.",
+    "Old and new to_xml output and errors were identical for 11 density states without the element.",
+    "The reviewer ran 774 tests, clippy and rustfmt on a copy without failures. Mutations of parsing, writing, refusal messages and signed zero fail the new tests; the writer's element order is not pinned by a test."
   ],
   "remaining": [
-    "Required maintained staged-tree hook and strict coverage, followed by independent retained-data review.",
-    "Exact hosted qualification and official audit before producer acceptance or consumer pin adoption."
+    "Staged-tree hook with strict coverage.",
+    "Hosted verification before a consumer adopts the revision."
   ]
 }

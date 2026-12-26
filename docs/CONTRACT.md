@@ -1257,6 +1257,12 @@ Collision density retains explicit optional metadata and native effective defaul
 1000 kg/m³ through `Collision::density` and `density()`. No mass/inertia
 calculation is implied. See [the density boundary](COLLISION_DENSITY.md).
 
+`Collision::laser_retro` keeps the declared laser intensity: None if absent, Some
+even for explicit zero, as on Visual. An empty element reads as zero. Loading
+gives it no sensor meaning. Upstream declares the element in its collision schema
+but has no typed getter for it, and its ToElement drops the value. `to_xml` keeps
+it and refuses nonfinite or subnormal values.
+
 Staged coverage binds added source lines to the frozen index tree and its
 captured HEAD before exporting. The exact changed executable subset and the full
 instrumented source each must exceed 95%; missing instrumentation is an error.

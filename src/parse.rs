@@ -192,6 +192,17 @@ pub(crate) fn load_frame_element(xml: &str, uri: &str) -> Result<Frame, Diagnost
     parser.frame(root)
 }
 
+/// The pose that an element of a document states.
+pub(crate) fn element_pose(node: Node<'_, '_>, uri: &str) -> Result<Pose, Diagnostic> {
+    let parser = Parser {
+        uri,
+        xml: "",
+        resolver: &NoResources,
+        includes: vec![],
+    };
+    parser.pose(node)
+}
+
 pub(crate) fn load_surface_element(xml: &str, uri: &str) -> Result<Surface, Diagnostic> {
     let resolver = NoResources;
     let parser = Parser {
@@ -5070,7 +5081,7 @@ fn accumulate_single_translation(inertial: &mut Inertial, position: [f64; 3]) {
 // Adapted from gz-math Quaternion::SetFromEuler / Normalize, Copyright (C) 2012
 // Open Source Robotics Foundation, Apache-2.0. Owned adaptation: 2026 OSRF.
 // Preserve the selected constructor's ordered products and component divisions.
-fn radian_euler_quaternion([roll, pitch, yaw]: [f64; 3]) -> DQuat {
+pub(crate) fn radian_euler_quaternion([roll, pitch, yaw]: [f64; 3]) -> DQuat {
     let (phi, theta, psi) = (roll / 2., pitch / 2., yaw / 2.);
     let (sr, cr) = (phi.sin(), phi.cos());
     let (sp, cp) = (theta.sin(), theta.cos());

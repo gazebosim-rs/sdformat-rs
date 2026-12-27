@@ -61,13 +61,8 @@ def main():
     corpus = ROOT / 'tests/urdf_single_link.json'
     originals = [('UNIT_parser_urdf_TEST', 'URDFParser.ParseWhitespace'), ('INTEGRATION_urdf_to_sdf', 'URDF2SDF.ValidBasicURDF')]
     compiler = Path(shutil.which('c++')).resolve()
-    metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--offline', '--locked', '--format-version=1'], cwd=ROOT, text=True, env=env))
-    package, = [p for p in metadata['packages'] if p['name'] == 'urdf-rs']
-    assert package['version'] == '0.10.0' and package['license'] == 'Apache-2.0'
-    crate = Path(package['manifest_path']).parent
-    crate_sources = [crate / name for name in ['Cargo.toml.orig', 'LICENSE', 'src/funcs.rs', 'src/deserialize.rs']]
     protected = [Path(__file__), compiler, library, math_library, helper, corpus, ROOT / 'Cargo.toml', ROOT / 'Cargo.lock',
-                 *headers, *math_headers, *urdf_headers, *crate_sources, *[ROOT / name for name in fixtures],
+                 *headers, *math_headers, *urdf_headers, *[ROOT / name for name in fixtures],
                  *[upstream / name for name in source_names], *[upstream / 'build/bin' / name for name, _ in originals]]
     before = {str(path): digest(path) for path in protected}
     data = json.loads(corpus.read_text())
@@ -104,9 +99,6 @@ def main():
             'helper_sha256': digest(helper), 'corpus_sha256': digest(corpus),
             'fixtures': {name: digest(ROOT / name) for name in fixtures},
             'reference_script_sha256': digest(Path(__file__)), 'originals': original_evidence,
-            'rust_urdf_crate': {'version': package['version'], 'license': package['license'],
-                               'sources': {str(path.relative_to(crate)): digest(path) for path in crate_sources},
-                               'cargo_lock_sha256': digest(ROOT / 'Cargo.lock')},
         }
     assert before == {str(path): digest(path) for path in protected}, 'reference inputs changed during replay'
     destination = ROOT / 'reference/urdf-single-link.json'

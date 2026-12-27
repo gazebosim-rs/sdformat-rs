@@ -1,14 +1,14 @@
 {
   "decision": "approved",
-  "author": "collision-laser-retro implementation agent",
+  "author": "urdf-robots implementation agent",
   "reviewer": "independent read-only review agent",
-  "protected_digest": "42702ee9c88dfba0d3acede914b30fda79ec96be5d7621e514cbd960f83f1d32",
-  "scope": "Optional Collision::laser_retro over 9d9c8bb1efedc13d0676bf3a078be3374218d1d5: parse, typed field, Collision::to_xml and two tests.",
+  "protected_digest": "8e2dde94fa78e1bc739337e820f66df7c0a855d5113c27baef583fdda96faa5e",
+  "scope": "General URDF robot import over 9b49252: src/urdf.rs, src/urdf/*, Node::has_text in src/xml.rs, docs/URDF_ROBOTS.md, the corpus tool, corpus and tests.",
   "checks": [
-    "The reviewer read the source, tests and documentation, and found one parser, one writer and one Collision construction in src. Includes and merges keep the value; URDF and automatic inertia results are unchanged.",
-    "All nine accepted schema versions declare the element as an optional double. An installed native library, not the pinned one, gave the same loaded values and confirmed that ToElement drops them.",
-    "Old and new to_xml output and errors were identical for 11 density states without the element.",
-    "The reviewer ran 774 tests, clippy and rustfmt on a copy without failures. Mutations of parsing, writing, refusal messages and signed zero fail the new tests; the writer's element order is not pinned by a test."
+    "Five review rounds on staged trees. All findings above low severity are fixed; the last round approved a tree from which this one differs by one sentence of docs/URDF_ROBOTS.md that the reviewer asked for.",
+    "2,400 random robots against an installed native library, not the pinned one: outside documented refusals, those looked at differ only where native snaps angles near 90 degrees of pitch, and in inertias that the reviewer recomputed and found right here.",
+    "40,000 corrupted inputs gave no panic. Large robots take at most 2 s, and the converted SDF is limited to 16 MiB.",
+    "The reviewer ran the tests and clippy on a copy without failures and checked the tests by mutation; the survivors that lose content were given tests."
   ],
   "remaining": [
     "Staged-tree hook with strict coverage.",

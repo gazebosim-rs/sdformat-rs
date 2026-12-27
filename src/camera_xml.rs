@@ -33,7 +33,9 @@ pub(crate) fn validate(camera: &Camera) -> Result<(), Diagnostic> {
         ..CameraLens::default()
     };
     let noise = camera.image_noise;
-    if camera.has_depth_near_clip
+    if camera.has_depth_camera
+        || camera.optical_frame_id.is_some()
+        || camera.has_depth_near_clip
         || camera.has_depth_far_clip
         || camera.depth_near_clip != default.depth_near_clip
         || camera.depth_far_clip != default.depth_far_clip

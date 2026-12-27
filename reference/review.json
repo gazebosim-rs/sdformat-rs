@@ -1,16 +1,17 @@
 {
   "decision": "approved",
-  "author": "collision-laser-retro implementation agent",
+  "author": "depth-camera-clip implementation agent",
   "reviewer": "independent read-only review agent",
-  "protected_digest": "42702ee9c88dfba0d3acede914b30fda79ec96be5d7621e514cbd960f83f1d32",
-  "scope": "Optional Collision::laser_retro over 9d9c8bb1efedc13d0676bf3a078be3374218d1d5: parse, typed field, Collision::to_xml and two tests.",
+  "protected_digest": "087b10db970826324cb6896967d6202d660dd1c9b5a75d70acec49c0f361a1d4",
+  "scope": "Camera <depth_camera> and <optical_frame_id> over 9b4925243349e20aac67b960bdbf12005c1b23f0: parse, two public fields, refusal by the writers, tests and docs.",
   "checks": [
-    "The reviewer read the source, tests and documentation, and found one parser, one writer and one Collision construction in src. Includes and merges keep the value; URDF and automatic inertia results are unchanged.",
-    "All nine accepted schema versions declare the element as an optional double. An installed native library, not the pinned one, gave the same loaded values and confirmed that ToElement drops them.",
-    "Old and new to_xml output and errors were identical for 11 density states without the element.",
-    "The reviewer ran 774 tests, clippy and rustfmt on a copy without failures. Mutations of parsing, writing, refusal messages and signed zero fail the new tests; the writer's element order is not pinned by a test."
+    "The reviewer compared defaults, empty values, planes in the wrong order and versions 1.4 to 1.12 with an installed native sdformat 17.0.0, and confirmed in gz-sensors that the optical frame is no longer read.",
+    "A first review found that the writers silently dropped both elements and that their leaves were not validated. Both are fixed and the reviewer approved the result.",
+    "The reviewer ran 778 tests, clippy and rustfmt on a copy without failures, and 18 mutations, of which 16 fail the tests.",
+    "The table row with an empty near plane was added after the review, at the reviewer's request, for one of the two others."
   ],
   "remaining": [
+    "Depth planes below upstream's minimums of 0 and 0.1 load, as other numbers do here.",
     "Staged-tree hook with strict coverage.",
     "Hosted verification before a consumer adopts the revision."
   ]

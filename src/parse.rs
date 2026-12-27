@@ -4414,6 +4414,8 @@ impl Parser<'_> {
                 "trigger_topic",
                 "image",
                 "clip",
+                "depth_camera",
+                "optical_frame_id",
                 "save",
                 "noise",
                 "distortion",
@@ -4443,6 +4445,7 @@ impl Parser<'_> {
         camera.trigger_topic = self
             .optional_text(node, "trigger_topic")?
             .unwrap_or_default();
+        camera.optical_frame_id = self.optional_text(node, "optical_frame_id")?;
         if let Some(value) = self.optional_text(node, "segmentation_type")? {
             camera.segmentation_type = value;
             camera.has_segmentation_type = true;
@@ -4475,6 +4478,19 @@ impl Parser<'_> {
         self.allowed(clip, &["near", "far"], &[])?;
         camera.near_clip = self.scalar(clip, "near", camera.near_clip)?;
         camera.far_clip = self.scalar(clip, "far", camera.far_clip)?;
+        if let Some(depth) = child(node, "depth_camera") {
+            camera.has_depth_camera = true;
+            self.allowed(depth, &["output", "clip"], &[])?;
+            // Nothing upstream reads the output type.
+            self.optional_text(depth, "output")?;
+            if let Some(clip) = child(depth, "clip") {
+                self.allowed(clip, &["near", "far"], &[])?;
+                camera.has_depth_near_clip = child(clip, "near").is_some();
+                camera.depth_near_clip = self.scalar(clip, "near", camera.depth_near_clip)?;
+                camera.has_depth_far_clip = child(clip, "far").is_some();
+                camera.depth_far_clip = self.scalar(clip, "far", camera.depth_far_clip)?;
+            }
+        }
         if let Some(save) = child(node, "save") {
             self.allowed(save, &["path"], &["enabled"])?;
             camera.save_frames = match save.attribute("enabled").unwrap_or("false") {

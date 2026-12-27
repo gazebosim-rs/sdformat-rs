@@ -584,7 +584,7 @@ parser retains the exact camera fixture fragment with owned source and XML. The
 pinned fixed-fixture `DOMLink.Sensors` original maps all 27 sensor observations
 and ordinary index/name lookups through the owned Link sensor vector. Native
 Link method identity and mutable Element semantics are outside that mapping.
-Remaining native camera grammar (`anti_aliasing`, `depth_camera`, segmentation
+Remaining native camera grammar (`anti_aliasing`, segmentation
 and box types, other pixel formats), `ToElement`, image capture and rendering
 remain pending. An explicit `<camera>` requires
 `<image>` and `<clip>`; only the first missing-element diagnostic is reported

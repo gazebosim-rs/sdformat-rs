@@ -318,7 +318,9 @@ Friction always has ODE defaults; optional Bullet and torsional groups preserve
 their presence. ODE mu/mu2, Bullet friction/friction2 and torsional coefficient/
 radii follow nonnegative schema constraints. Slip and rolling friction retain
 negative values where the schema permits them. fdir1 values remain unnormalized.
-Unknown bounce/contact/compliance/engine properties remain Unsupported. No
+Unknown bounce/contact/compliance/engine properties remain Unsupported. Empty
+`<ode/>` and `<bullet/>` groups in `<contact>`, which exporters write, load as
+absent ones and `to_xml` drops them, as upstream does. No
 friction/contact simulation, full surface schema or full Shapes parity is claimed.
 General vector-prefix/nonfinite gaps remain documented separately.
 

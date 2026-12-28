@@ -17,6 +17,8 @@ struct Element {
     attributes: Vec<(String, String)>,
     children: Vec<usize>,
     text: String,
+    /// There is more text, which its accessors leave out as native does.
+    later_text: bool,
     text_state: TextState,
     text_is_cdata: bool,
     range: Range<usize>,
@@ -34,6 +36,9 @@ impl Element {
             && (reference || !text.trim_matches(legacy_whitespace).is_empty())
         {
             self.text_state = TextState::Active;
+        }
+        if self.text_state == TextState::Finished {
+            self.later_text |= !text.trim().is_empty();
         }
         if self.text_state == TextState::Active {
             self.text.push_str(text);
@@ -193,6 +198,7 @@ impl<'input> Document<'input> {
                         attributes,
                         children: vec![],
                         text: String::new(),
+                        later_text: false,
                         text_state: TextState::None,
                         text_is_cdata: false,
                         range: start..end,
@@ -221,6 +227,8 @@ impl<'input> Document<'input> {
                         if element.text_state == TextState::None {
                             element.text.push_str(&text);
                             element.text_is_cdata = true;
+                        } else {
+                            element.later_text |= !text.trim().is_empty();
                         }
                         element.text_state = TextState::Finished;
                     } else {
@@ -410,6 +418,11 @@ impl<'a, 'input> Node<'a, 'input> {
         } else {
             Some(text.split('\0').next().expect("split has a first part"))
         }
+    }
+    /// It has text beside its children, also after the first of them.
+    pub fn has_text(self) -> bool {
+        let element = &self.document.elements[self.index];
+        element.later_text || !element.text.trim().is_empty()
     }
     pub fn text_is_cdata(self) -> bool {
         self.document.elements[self.index].text_is_cdata

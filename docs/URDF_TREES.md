@@ -3,6 +3,9 @@
 
 # Bounded continuous-joint URDF trees
 
+> [URDF_ROBOTS.md](URDF_ROBOTS.md) describes what the importer accepts now. This page
+> records an earlier, narrower stage.
+
 R6 extends `load_urdf_str(xml, source)` to a rooted, connected URDF 1.0 tree
 with 1..32 ordinary links and exactly one fewer joints (at most 31). Every joint
 must be `continuous`. The public `UrdfImport`, dependencies, resource boundary

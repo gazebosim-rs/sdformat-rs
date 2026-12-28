@@ -1,17 +1,16 @@
 {
   "decision": "approved",
-  "author": "empty-contact-engines implementation agent",
+  "author": "changed-coverage implementation agent",
   "reviewer": "independent adversarial review agent",
-  "protected_digest": "bb9abd4f5863fbfa0123f5c3c150a5a7fb6490f593524ac1aa730c7909511287",
-  "scope": "Empty ode and bullet groups in a collision's contact over 9b4925243349e20aac67b960bdbf12005c1b23f0: parse, contract text and two tests.",
+  "protected_digest": "ce393bf6744584e143634769f172f7fddae18738978100a512ed0694aa52878c",
+  "scope": "Looser changed-line coverage rule over da6f55561ac6f223cad5482ded446bccf30a6ac4: tools/verify.py, its syntax helper, their tests and the coverage documents.",
   "checks": [
-    "The reviewer checked the schemas of versions 1.4 to 1.12, where both groups are optional, and upstream's Contact::Load and Surface::ToElement, which read and write only the masks.",
-    "Groups with a child or an attribute, duplicates, torsional and the other contact elements are still refused. Text in an empty group is ignored, as the shared child check does everywhere.",
-    "The changed case in tests/surface.rs is legitimate: its old input was the behaviour being changed, and the new input keeps the refusal of a value.",
-    "The reviewer ran the tests, clippy and rustfmt without failures. All seven mutations of the new code fail the tests."
+    "The reviewer ran real compiler and LLVM output through the gate. Uncovered mapped lines still count, and functions, item macros and constant closures of several lines that a cfg leaves out are still rejected.",
+    "One existing assertion was loosened, in the private tuple enum test: it now drops the records of a whole function, not of one line, as the new rule requires.",
+    "The reviewer ran the Python tool tests, the helper tests, clippy and rustfmt without failures. All 17 mutations of the rule fail the tests, and two of five of the closure case.",
+    "Remaining limits, such as a statement a cfg leaves out of a mapped function, are listed in docs/COVERAGE_SYNTAX.md."
   ],
   "remaining": [
-    "Staged-tree hook with strict coverage.",
-    "Hosted verification before a consumer adopts the revision."
+    "Hosted verification."
   ]
 }

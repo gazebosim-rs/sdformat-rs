@@ -5,8 +5,27 @@
 LLVM DA records remain authoritative for measured lines. Every mapped changed
 line is counted first, including uncovered lines; syntax evidence cannot waive it.
 File, crate, workspace and region coverage checks remain unchanged. This tooling
-only distinguishes a narrow set of unmapped source lines from executable lines;
-it does not add coverage, remove a line or region, or change thresholds.
+only decides which unmapped source lines may pass; it does not add coverage,
+remove a line or region, or change thresholds.
+
+An unmapped changed line passes when either of these holds:
+
+- It is outside every function: a type, field, constant, import, attribute or
+  impl header.
+- LLVM mapped at least one other line of the same function. A function inside
+  another counts on its own, and so does a closure of several lines in a constant.
+
+It still fails in a function with no mapped line at all, such as one a `cfg`
+leaves out of the build, and in a macro used or defined as an item, whose code
+the helper cannot see. Those lines pass only with one of the narrower proofs
+below.
+
+Inside a mapped function, every line LLVM gives no record passes unseen. That
+includes a statement a `cfg` leaves out, part of an expression that never ran,
+a trivial closure such as `|v| v` that was never called, unreachable code, and
+code in a macro call that the macro drops or a `cfg` leaves out. A one-line
+closure in a constant passes too: LLVM gives one like `|v| v` no record even when
+it runs.
 
 The test-only `coverage_syntax` helper uses the already locked `syn` and
 `proc-macro2` versions to parse the actual source and report syntax spans. The
@@ -20,8 +39,8 @@ duplicate or unexpected output fails closed. The checked source digest must also
 remain unchanged throughout verification. No production package or Cargo target
 layout exception is added.
 
-The supported unmapped cases are intentionally narrow: comments and punctuation
-outside opaque spans, simple `use`/`mod`/bare `impl` headers backed by AST nodes,
+The narrower proofs do not depend on the two rules above. They cover comments
+and punctuation outside opaque spans, simple `use`/`mod`/bare `impl` headers backed by AST nodes,
 a standalone `);` closing an AST call, and a public `Vec<Identifier>` field in a
 simple top-level struct. Exact full-line lexical checks apply as well. Macro token
 streams, string literals and non-doc attributes are opaque. Conditional, custom

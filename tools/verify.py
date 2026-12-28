@@ -331,17 +331,20 @@ def parse_syntax_output(output, source, helper_source, ancestor, module, exports
     value, end = json.JSONDecoder(object_pairs_hook=unique_object).raw_decode(output[len(prefix):])
     suffix = output[len(prefix) + end:]
     assert re.fullmatch(r'\ntest syntax_query \.\.\. ok\n\ntest result: ok\. 1 passed; 0 failed; 0 ignored; 0 measured; \d+ filtered out; finished in [0-9.]+s\n\n', suffix), 'invalid coverage syntax helper footer'
-    assert isinstance(value, dict) and set(value) == {'source', 'ancestor', 'module', 'helper_source', 'fields', 'closings', 'opaque', 'declarations', 'items', 'else_delimiters', 'exports', 'aggregate_prefixes'}, 'invalid coverage syntax helper schema'
+    assert isinstance(value, dict) and set(value) == {'source', 'ancestor', 'module', 'helper_source', 'fields', 'closings', 'opaque', 'declarations', 'items', 'else_delimiters', 'exports', 'aggregate_prefixes', 'free', 'functions'}, 'invalid coverage syntax helper schema'
     assert value['source'] == source, 'stale coverage syntax source'
     assert value['helper_source'] == helper_source, 'stale coverage syntax helper'
     assert value['ancestor'] == ancestor and value['module'] == module, 'stale coverage syntax context'
     assert value['exports'] == (exports or {}), 'stale constructor export context'
     limit = len(source_lines(source))
-    for key in ('fields', 'closings', 'opaque', 'declarations', 'items', 'else_delimiters', 'aggregate_prefixes'):
-        lines = value[key]
+    def line_set(lines):
         assert isinstance(lines, list) and all(type(line) is int and 1 <= line <= limit for line in lines), 'invalid coverage syntax line'
         assert lines == sorted(set(lines)), 'duplicate or unordered coverage syntax line'
-        value[key] = set(lines)
+        return set(lines)
+    for key in ('fields', 'closings', 'opaque', 'declarations', 'items', 'else_delimiters', 'aggregate_prefixes', 'free'):
+        value[key] = line_set(value[key])
+    assert isinstance(value['functions'], list), 'invalid coverage syntax functions'
+    value['functions'] = [line_set(lines) for lines in value['functions']]
     return value
 
 
@@ -364,8 +367,14 @@ def check_changed_coverage(root, changed, covered, strict=True, syntax_provider=
             source = read_source(path)
             lines = source_lines(source)
             syntax = syntax_provider(path, source)
+            # LLVM maps no declarations, and not every line of a function. A function
+            # with no mapped line at all was never compiled.
+            unmapped = syntax['free'].union(*(body for body in syntax['functions']
+                                              if any((path, line) in covered for line in body)))
             for line in numbers:
                 assert 1 <= line <= len(lines), 'changed line outside source'
+                if line in unmapped:
+                    continue
                 text = lines[line - 1].strip()
                 assert line not in syntax['opaque'], 'changed source is opaque syntax'
                 non_executable = (line in syntax['items'] or not text or text.startswith('//') or text in ('{', '}', '};')

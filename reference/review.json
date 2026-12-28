@@ -2,13 +2,14 @@
   "decision": "approved",
   "author": "depth-camera-clip implementation agent",
   "reviewer": "independent read-only review agent",
-  "protected_digest": "087b10db970826324cb6896967d6202d660dd1c9b5a75d70acec49c0f361a1d4",
+  "protected_digest": "d3cb79e5f67326318426f795ceba804cb698b073c956dfb0db7e89d3608206a4",
   "scope": "Camera <depth_camera> and <optical_frame_id> over 9b4925243349e20aac67b960bdbf12005c1b23f0: parse, two public fields, refusal by the writers, tests and docs.",
   "checks": [
     "The reviewer compared defaults, empty values, planes in the wrong order and versions 1.4 to 1.12 with an installed native sdformat 17.0.0, and confirmed in gz-sensors that the optical frame is no longer read.",
     "A first review found that the writers silently dropped both elements and that their leaves were not validated. Both are fixed and the reviewer approved the result.",
     "The reviewer ran 778 tests, clippy and rustfmt on a copy without failures, and 18 mutations, of which 16 fail the tests.",
-    "The table row with an empty near plane was added after the review, at the reviewer's request, for one of the two others."
+    "The table row with an empty near plane was added after the review, at the reviewer's request, for one of the two others.",
+    "Merged with the empty engine groups and the changed-coverage rule, each reviewed on its own; the merge changed no other source, test or tool."
   ],
   "remaining": [
     "Depth planes below upstream's minimums of 0 and 0.1 load, as other numbers do here.",

@@ -2040,6 +2040,133 @@ fn classify(source: &str, ancestor: &str, module: &str) -> Result<Evidence, syn:
     })
 }
 
+/// Splits a file's lines by the function that owns them, or the closure if it is
+/// in a constant: `functions` has one set each, without the functions inside it, and `free` has the lines outside them
+/// all. Lines of a macro used as an item are in neither, because the code it
+/// makes cannot be seen here.
+struct Bodies {
+    free: BTreeSet<usize>,
+    functions: Vec<BTreeSet<usize>>,
+    current: Option<usize>,
+}
+fn lines_of(node: &impl Spanned) -> std::ops::RangeInclusive<usize> {
+    node.span().start().line..=node.span().end().line
+}
+impl Bodies {
+    fn of(source: &str) -> Result<Self, syn::Error> {
+        let mut bodies = Self {
+            free: (1..=source.lines().count()).collect(),
+            functions: Vec::new(),
+            current: None,
+        };
+        bodies.visit_file(&syn::parse_file(source)?);
+        Ok(bodies)
+    }
+    fn take(&mut self, node: &impl Spanned) {
+        let lines = lines_of(node);
+        self.free.retain(|line| !lines.contains(line));
+        if let Some(outer) = self.current {
+            self.functions[outer].retain(|line| !lines.contains(line));
+        }
+    }
+    fn function(&mut self, node: &impl Spanned, visit: impl FnOnce(&mut Self)) {
+        self.take(node);
+        let outer = self.current.replace(self.functions.len());
+        self.functions.push(lines_of(node).collect());
+        visit(self);
+        self.current = outer;
+    }
+}
+impl<'ast> Visit<'ast> for Bodies {
+    fn visit_item_fn(&mut self, item: &'ast syn::ItemFn) {
+        self.function(item, |bodies| visit::visit_item_fn(bodies, item));
+    }
+    fn visit_impl_item_fn(&mut self, item: &'ast syn::ImplItemFn) {
+        self.function(item, |bodies| visit::visit_impl_item_fn(bodies, item));
+    }
+    fn visit_trait_item_fn(&mut self, item: &'ast syn::TraitItemFn) {
+        if item.default.is_some() {
+            self.function(item, |bodies| visit::visit_trait_item_fn(bodies, item));
+        }
+    }
+    // One in a constant has no function around it to answer for it. LLVM gives
+    // one as short as `|v| v` no record even when it runs.
+    fn visit_expr_closure(&mut self, item: &'ast syn::ExprClosure) {
+        if self.current.is_none() && lines_of(item).count() > 1 {
+            self.function(item, |bodies| visit::visit_expr_closure(bodies, item));
+        } else {
+            visit::visit_expr_closure(self, item);
+        }
+    }
+    fn visit_item_macro(&mut self, item: &'ast syn::ItemMacro) {
+        self.take(item);
+    }
+    fn visit_impl_item_macro(&mut self, item: &'ast syn::ImplItemMacro) {
+        self.take(item);
+    }
+    fn visit_trait_item_macro(&mut self, item: &'ast syn::TraitItemMacro) {
+        self.take(item);
+    }
+}
+
+#[test]
+fn bodies_keep_each_function_apart_from_declarations_and_item_macros() {
+    let source = "use a::b;
+struct S<'a> {
+    x: &'a [f64; 3],
+}
+impl S<'_> {
+    fn outer(&self) {
+        fn inner() {
+            work();
+        }
+        inner();
+    }
+    make!();
+}
+trait T {
+    fn declared(&self);
+    fn given(&self) {}
+    make!();
+}
+macro_rules! make {
+    () => { fn hidden() {} };
+}
+fn local() {
+    macro_rules! again {
+        () => {};
+    }
+    fn first() {
+    }
+    fn second() {
+    }
+    first();
+}
+static LAZY: Lazy =
+    Lazy::new(|| {
+        work()
+    });
+const SHORT: fn(u8) -> u8 = |v| v;
+";
+    let bodies = Bodies::of(source).unwrap();
+    assert_eq!(
+        bodies.free,
+        BTreeSet::from([1, 2, 3, 4, 5, 13, 14, 15, 18, 32, 36])
+    );
+    assert_eq!(
+        bodies.functions,
+        [
+            BTreeSet::from([6, 10, 11]),
+            BTreeSet::from([7, 8, 9]),
+            BTreeSet::from([16]),
+            BTreeSet::from([22, 30, 31]),
+            BTreeSet::from([26, 27]),
+            BTreeSet::from([28, 29]),
+            BTreeSet::from([33, 34, 35]),
+        ]
+    );
+}
+
 #[test]
 fn syntax_query() {
     if std::env::var_os("SDF_COVERAGE_SYNTAX_QUERY").is_none() {
@@ -2061,9 +2188,10 @@ fn syntax_query() {
         .map(|value| serde_json::from_value(value.clone()).unwrap())
         .unwrap_or_default();
     let aggregate_prefixes = aggregate_prefixes(source, ancestor, module, &exports);
+    let bodies = Bodies::of(source).expect("source must parse");
     println!(
         "SDF_COVERAGE_SYNTAX_V1={}",
-        serde_json::json!({"source": source, "ancestor": ancestor, "module": module, "helper_source": include_str!("coverage_syntax.rs"), "fields": evidence.fields, "closings": evidence.closings, "else_delimiters": evidence.else_delimiters, "opaque": evidence.opaque, "declarations": evidence.declarations, "items": evidence.items, "exports": exports, "aggregate_prefixes": aggregate_prefixes})
+        serde_json::json!({"source": source, "ancestor": ancestor, "module": module, "helper_source": include_str!("coverage_syntax.rs"), "fields": evidence.fields, "closings": evidence.closings, "else_delimiters": evidence.else_delimiters, "opaque": evidence.opaque, "declarations": evidence.declarations, "items": evidence.items, "exports": exports, "aggregate_prefixes": aggregate_prefixes, "free": bodies.free, "functions": bodies.functions})
     );
 }
 

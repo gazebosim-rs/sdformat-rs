@@ -267,7 +267,7 @@ fn explicit_group_provenance_and_metadata_ownership_are_preserved() {
 fn remaining_surface_schema_is_explicit_and_native_scalar_prefixes_are_supported() {
     for xml in [
         "<surface><bounce/></surface>",
-        "<surface><contact><ode/></contact></surface>",
+        "<surface><contact><ode><kp/></ode></contact></surface>",
         "<surface><friction><ode unknown='1'/></friction></surface>",
     ] {
         if xml == "<surface><bounce/></surface>" {

@@ -2868,7 +2868,13 @@ impl Parser<'_> {
     fn surface(&self, node: Node<'_, '_>) -> Result<Surface, Diagnostic> {
         self.allowed(node, &["contact", "friction", "bounce"], &[])?;
         let contact = child(node, "contact").map_or(Ok(Contact::default()), |n| {
-            self.allowed(n, &["collide_bitmask", "category_bitmask"], &[])?;
+            let engines = ["ode", "bullet"];
+            let known = ["collide_bitmask", "category_bitmask", "ode", "bullet"];
+            self.allowed(n, &known, &[])?;
+            // An empty group sets nothing. What one would set has no typed value.
+            for engine in engines.into_iter().filter_map(|name| child(n, name)) {
+                self.allowed(engine, &[], &[])?;
+            }
             Ok(Contact {
                 // Native absent-group default differs from the schema default
                 // used by an explicitly empty collide_bitmask element.

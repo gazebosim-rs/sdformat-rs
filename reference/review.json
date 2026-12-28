@@ -2,13 +2,14 @@
   "decision": "approved",
   "author": "urdf-robots implementation agent",
   "reviewer": "independent read-only review agent",
-  "protected_digest": "8e2dde94fa78e1bc739337e820f66df7c0a855d5113c27baef583fdda96faa5e",
+  "protected_digest": "58fae9c392e4b686eae499d6e867eb067b600383d588e48e60abf49629fa28bd",
   "scope": "General URDF robot import over 9b49252: src/urdf.rs, src/urdf/*, Node::has_text in src/xml.rs, docs/URDF_ROBOTS.md, the corpus tool, corpus and tests.",
   "checks": [
     "Five review rounds on staged trees. All findings above low severity are fixed; the last round approved a tree from which this one differs by one sentence of docs/URDF_ROBOTS.md that the reviewer asked for.",
     "2,400 random robots against an installed native library, not the pinned one: outside documented refusals, those looked at differ only where native snaps angles near 90 degrees of pitch, and in inertias that the reviewer recomputed and found right here.",
     "40,000 corrupted inputs gave no panic. Large robots take at most 2 s, and the converted SDF is limited to 16 MiB.",
-    "The reviewer ran the tests and clippy on a copy without failures and checked the tests by mutation; the survivors that lose content were given tests."
+    "The reviewer ran the tests and clippy on a copy without failures and checked the tests by mutation; the survivors that lose content were given tests.",
+    "Merged with the empty engine groups and the changed-coverage rule, each reviewed on its own; the merge changed no other source, test or tool."
   ],
   "remaining": [
     "Staged-tree hook with strict coverage.",

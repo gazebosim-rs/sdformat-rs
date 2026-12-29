@@ -1,16 +1,19 @@
 {
   "decision": "approved",
-  "author": "changed-coverage implementation agent",
-  "reviewer": "independent adversarial review agent",
-  "protected_digest": "ce393bf6744584e143634769f172f7fddae18738978100a512ed0694aa52878c",
-  "scope": "Looser changed-line coverage rule over da6f55561ac6f223cad5482ded446bccf30a6ac4: tools/verify.py, its syntax helper, their tests and the coverage documents.",
+  "author": "depth-camera-clip implementation agent",
+  "reviewer": "independent read-only review agent",
+  "protected_digest": "d3cb79e5f67326318426f795ceba804cb698b073c956dfb0db7e89d3608206a4",
+  "scope": "Camera <depth_camera> and <optical_frame_id> over 9b4925243349e20aac67b960bdbf12005c1b23f0: parse, two public fields, refusal by the writers, tests and docs.",
   "checks": [
-    "The reviewer ran real compiler and LLVM output through the gate. Uncovered mapped lines still count, and functions, item macros and constant closures of several lines that a cfg leaves out are still rejected.",
-    "One existing assertion was loosened, in the private tuple enum test: it now drops the records of a whole function, not of one line, as the new rule requires.",
-    "The reviewer ran the Python tool tests, the helper tests, clippy and rustfmt without failures. All 17 mutations of the rule fail the tests, and two of five of the closure case.",
-    "Remaining limits, such as a statement a cfg leaves out of a mapped function, are listed in docs/COVERAGE_SYNTAX.md."
+    "The reviewer compared defaults, empty values, planes in the wrong order and versions 1.4 to 1.12 with an installed native sdformat 17.0.0, and confirmed in gz-sensors that the optical frame is no longer read.",
+    "A first review found that the writers silently dropped both elements and that their leaves were not validated. Both are fixed and the reviewer approved the result.",
+    "The reviewer ran 778 tests, clippy and rustfmt on a copy without failures, and 18 mutations, of which 16 fail the tests.",
+    "The table row with an empty near plane was added after the review, at the reviewer's request, for one of the two others.",
+    "Merged with the empty engine groups and the changed-coverage rule, each reviewed on its own; the merge changed no other source, test or tool."
   ],
   "remaining": [
-    "Hosted verification."
+    "Depth planes below upstream's minimums of 0 and 0.1 load, as other numbers do here.",
+    "Staged-tree hook with strict coverage.",
+    "Hosted verification before a consumer adopts the revision."
   ]
 }

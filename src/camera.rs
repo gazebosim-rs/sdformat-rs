@@ -132,6 +132,8 @@ pub struct Camera {
     pub image_height: u32,
     pub pixel_format: CameraPixelFormat,
     pub anti_aliasing: u32,
+    /// `<depth_camera>` was given.
+    pub has_depth_camera: bool,
     pub depth_near_clip: f64,
     pub has_depth_near_clip: bool,
     pub depth_far_clip: f64,
@@ -149,6 +151,8 @@ pub struct Camera {
     pub pose: Pose,
     pub lens: CameraLens,
     pub visibility_mask: u32,
+    /// Deprecated: upstream's sensors no longer read it.
+    pub optical_frame_id: Option<String>,
     /// Source of the explicit camera declaration; omitted groups use defaults.
     pub source: Option<Source>,
 }
@@ -165,6 +169,7 @@ impl Default for Camera {
             image_height: 240,
             pixel_format: CameraPixelFormat::default(),
             anti_aliasing: 4,
+            has_depth_camera: false,
             depth_near_clip: 0.1,
             has_depth_near_clip: false,
             depth_far_clip: 10.,
@@ -182,6 +187,7 @@ impl Default for Camera {
             pose: Pose::default(),
             lens: CameraLens::default(),
             visibility_mask: u32::MAX,
+            optical_frame_id: None,
             source: None,
         }
     }

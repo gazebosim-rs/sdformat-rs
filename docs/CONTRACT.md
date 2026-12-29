@@ -1271,10 +1271,10 @@ instrumented source each must exceed 95%; missing instrumentation is an error.
 Hosted verification compares against the push-before or pull-request base from
 the event, with full history available. A true initial or new-branch zero base
 falls back to the full source. An empty diff is reported as no added source
-lines; a source-backed blank or line-comment-only change in an instrumented
-file is reported as no executable changes. Unknown unmapped source lines fail
-closed. Narrow syntax-only forms require maintained AST evidence and exact
-source/context ownership; see [coverage syntax](COVERAGE_SYNTAX.md). Neither
+lines; a change in an instrumented file with no mapped line, such as a comment
+or a declaration, is reported as no executable changes. An unmapped line fails in a function
+LLVM mapped nothing of and in an item macro, unless a narrow syntax proof covers
+it; see [coverage syntax](COVERAGE_SYNTAX.md). Neither
 empty case is measured coverage. The index and HEAD race
 checks and repository-local Git environment isolation remain in force.
 

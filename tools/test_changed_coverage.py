@@ -10,11 +10,30 @@ from unittest.mock import patch
 import verify
 
 
-def syntax(*, fields=(), closings=(), opaque=(), declarations=(), items=(), else_delimiters=(), aggregate_prefixes=()):
-    return lambda _path, _source: dict(fields=set(fields), closings=set(closings), opaque=set(opaque), declarations=set(declarations), items=set(items), else_delimiters=set(else_delimiters), aggregate_prefixes=set(aggregate_prefixes))
+def syntax(*, fields=(), closings=(), opaque=(), declarations=(), items=(), else_delimiters=(), aggregate_prefixes=(), free=(), functions=()):
+    return lambda _path, _source: dict(fields=set(fields), closings=set(closings), opaque=set(opaque), declarations=set(declarations), items=set(items), else_delimiters=set(else_delimiters), aggregate_prefixes=set(aggregate_prefixes), free=set(free), functions=[set(lines) for lines in functions])
 
 
 class ChangedCoverageTests(unittest.TestCase):
+    def test_unmapped_lines_pass_unless_llvm_left_out_their_whole_function(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp); (root / 'src').mkdir()
+            file = root / 'src/lib.rs'
+            file.write_text('struct S { x: f64 }\nfn used() {\n    work(\n        1,\n    );\n}\nfn left_out() {\n    work(1);\n}\nmake!();\n')
+            proof = syntax(opaque=[1, 4, 10], free=[1], functions=[range(2, 7), range(7, 10)])
+            covered = {(file.resolve(), line): True for line in (2, 3, 6)}
+            def check(*lines, covered=covered):
+                return verify.check_changed_coverage(root, {'lines': {('src/lib.rs', line) for line in lines}},
+                                                     covered, syntax_provider=proof)
+            self.assertEqual(check(1, 2, 4, 5), [True])
+            # One mapped line is enough, whether or not it ran.
+            self.assertEqual(check(4, covered={(file.resolve(), 3): False}), [])
+            for line in (7, 8, 10):
+                with self.subTest(line=line), self.assertRaisesRegex(AssertionError, 'opaque|no instrumented'):
+                    check(line)
+            with self.assertRaisesRegex(AssertionError, 'changed executable'):
+                check(4, covered=covered | {(file.resolve(), 4): False})
+
     def test_test_module_declarations_never_hide_mapped_uncovered_code(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp); (root / 'src').mkdir()
@@ -86,12 +105,12 @@ class ChangedCoverageTests(unittest.TestCase):
     def test_syntax_helper_output_and_coverage_priority_fail_closed(self):
         import json
         source = "pub struct World {\n    pub extensions: Vec<Thing>,\n}\n"
-        value = {'source': source, 'helper_source': 'reviewed helper', 'ancestor': 'mod types;', 'module': 'types', 'fields': [2], 'closings': [], 'opaque': [], 'declarations': [], 'items': [], 'else_delimiters': [], 'exports': {}, 'aggregate_prefixes': []}
+        value = {'source': source, 'helper_source': 'reviewed helper', 'ancestor': 'mod types;', 'module': 'types', 'fields': [2], 'closings': [], 'opaque': [], 'declarations': [], 'items': [], 'else_delimiters': [], 'exports': {}, 'aggregate_prefixes': [], 'free': [1, 2, 3], 'functions': []}
         prefix = "\nrunning 1 test\nSDF_COVERAGE_SYNTAX_V1="
         suffix = "\ntest syntax_query ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n\n"
         output = lambda item: prefix + json.dumps(item) + suffix
         self.assertEqual(verify.parse_syntax_output(output(value), source, 'reviewed helper', 'mod types;', 'types')['fields'], {2})
-        for broken in [dict(value, source=source + ' '), dict(value, helper_source='stale helper'), dict(value, ancestor='stale context'), dict(value, module='wrong'), dict(value, fields=[2, 2]), dict(value, fields=[4]), dict(value, fields=[True]), dict(value, else_delimiters=[2, 2]), dict(value, else_delimiters=[True]), dict(value, else_delimiters=[4]), dict(value, exports={'types': 'stale'}), dict(value, aggregate_prefixes=[2, 2]), dict(value, aggregate_prefixes=[True]), dict(value, aggregate_prefixes=[4]), dict(value, extra=[]), dict(value, opaque='bad')]:
+        for broken in [dict(value, free=[4]), dict(value, functions=[[2, 2]]), dict(value, functions=[2]), dict(value, functions={}), dict(value, source=source + ' '), dict(value, helper_source='stale helper'), dict(value, ancestor='stale context'), dict(value, module='wrong'), dict(value, fields=[2, 2]), dict(value, fields=[4]), dict(value, fields=[True]), dict(value, else_delimiters=[2, 2]), dict(value, else_delimiters=[True]), dict(value, else_delimiters=[4]), dict(value, exports={'types': 'stale'}), dict(value, aggregate_prefixes=[2, 2]), dict(value, aggregate_prefixes=[True]), dict(value, aggregate_prefixes=[4]), dict(value, extra=[]), dict(value, opaque='bad')]:
             with self.subTest(broken=broken), self.assertRaises(AssertionError):
                 verify.parse_syntax_output(output(broken), source, 'reviewed helper', 'mod types;', 'types')
         for broken in [output(value).replace('SYNTAX_V1', 'SYNTAX_V0'), output(value) + 'unexpected', prefix + '{bad' + suffix, output(value).replace('{\"source\":', '{\"source\":\"duplicate\",\"source\":', 1)]:
@@ -422,7 +441,8 @@ class PrivateTupleEnumEndToEndTests(unittest.TestCase):
                         with self.assertRaisesRegex(AssertionError, 'changed executable'):
                             verify.check_changed_coverage(root, {'lines': {('src/main.rs', alias)}}, covered,
                                                           syntax_provider=lambda *_: self.fail('DA0 must precede syntax'))
-                    absent = {key: value for key, value in covered.items() if key != (path.resolve(), adjacent)}
+                    body = next(lines for lines in proof['functions'] if adjacent in lines)
+                    absent = {key: value for key, value in covered.items() if key[0] != path.resolve() or key[1] not in body}
                     with self.assertRaisesRegex(AssertionError, 'no instrumented executable'):
                         verify.check_changed_coverage(root, {'lines': {('src/parse.rs', adjacent)}}, absent,
                                                       syntax_provider=lambda *_: proof)

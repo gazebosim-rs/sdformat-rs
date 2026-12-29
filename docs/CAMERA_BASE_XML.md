@@ -9,6 +9,10 @@ near/far clip, visibility, saving path, camera-info/trigger topics and triggerin
 Basic camera noise type/mean/deviation and default-valued calibration presence
 also roundtrip. No images are rendered or saved; paths remain strings.
 
+A camera in a document may also state the near and far clip planes of `<depth_camera>`, each
+kept with whether it was given, and the deprecated `<optical_frame_id>`, which upstream's
+sensors ignore. `Camera::to_xml` and `load_camera_str` refuse both elements.
+
 Nondefault depth, segmentation, bounding-box, distortion, lens/calibration values
 and unsupported image-noise bias/dynamic/precision fields return Unsupported.
 Both calibration-presence flags are retained with default-valued blocks.

@@ -1,5 +1,8 @@
 # Bounded two-link continuous-joint URDF import
 
+> [URDF_ROBOTS.md](URDF_ROBOTS.md) describes what the importer accepts now. This page
+> records an earlier, narrower stage.
+
 R6 generalizes the current importer to bounded continuous-joint trees; see
 [URDF_TREES.md](URDF_TREES.md). This document retains the original slice's
 subset, evidence and qualification history. Its single/pair behavior is preserved.

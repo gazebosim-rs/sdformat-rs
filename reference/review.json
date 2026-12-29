@@ -1,18 +1,17 @@
 {
   "decision": "approved",
-  "author": "depth-camera-clip implementation agent",
+  "author": "urdf-robots implementation agent",
   "reviewer": "independent read-only review agent",
-  "protected_digest": "d3cb79e5f67326318426f795ceba804cb698b073c956dfb0db7e89d3608206a4",
-  "scope": "Camera <depth_camera> and <optical_frame_id> over 9b4925243349e20aac67b960bdbf12005c1b23f0: parse, two public fields, refusal by the writers, tests and docs.",
+  "protected_digest": "3a083305af0b18e3df8b9c6f28b185a4971bc057a19c9cda11987ed1c791333a",
+  "scope": "General URDF robot import over 9b49252: src/urdf.rs, src/urdf/*, Node::has_text in src/xml.rs, docs/URDF_ROBOTS.md, the corpus tool, corpus and tests.",
   "checks": [
-    "The reviewer compared defaults, empty values, planes in the wrong order and versions 1.4 to 1.12 with an installed native sdformat 17.0.0, and confirmed in gz-sensors that the optical frame is no longer read.",
-    "A first review found that the writers silently dropped both elements and that their leaves were not validated. Both are fixed and the reviewer approved the result.",
-    "The reviewer ran 778 tests, clippy and rustfmt on a copy without failures, and 18 mutations, of which 16 fail the tests.",
-    "The table row with an empty near plane was added after the review, at the reviewer's request, for one of the two others.",
-    "Merged with the empty engine groups and the changed-coverage rule, each reviewed on its own; the merge changed no other source, test or tool."
+    "Five review rounds on staged trees. All findings above low severity are fixed; the last round approved a tree from which this one differs by one sentence of docs/URDF_ROBOTS.md that the reviewer asked for.",
+    "2,400 random robots against an installed native library, not the pinned one: outside documented refusals, those looked at differ only where native snaps angles near 90 degrees of pitch, and in inertias that the reviewer recomputed and found right here.",
+    "40,000 corrupted inputs gave no panic. Large robots take at most 2 s, and the converted SDF is limited to 16 MiB.",
+    "The reviewer ran the tests and clippy on a copy without failures and checked the tests by mutation; the survivors that lose content were given tests.",
+    "Merged with the empty engine groups, the changed-coverage rule and the camera depth planes, each reviewed on its own; the merge changed no other source, test or tool."
   ],
   "remaining": [
-    "Depth planes below upstream's minimums of 0 and 0.1 load, as other numbers do here.",
     "Staged-tree hook with strict coverage.",
     "Hosted verification before a consumer adopts the revision."
   ]

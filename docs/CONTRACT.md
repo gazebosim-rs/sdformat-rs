@@ -1322,19 +1322,14 @@ not rewrite the immutable ModelElement snapshot. Consumers must support or rejec
 these fields before adopting the producer. See [MODEL_PHYSICS_FLAGS.md](MODEL_PHYSICS_FLAGS.md).
 
 
-`load_urdf_str(xml, source)` returns an owned `UrdfImport` for a bounded
-URDF 1.0 tree: 1..32 ordinary links, N-1 continuous joints, one connected root,
-no cycles, unique frame names and at most one incoming joint per child. Output
-is root-first breadth-first, with siblings in joint declaration order. Existing
-single-link and continuous-pair output and strict per-link/joint rules remain.
-Its public `sdf` is validated through the existing SDF loader and uses the real
+`load_urdf_str(xml, source)` returns an owned `UrdfImport` for a URDF 1.0 robot
+of up to 1024 links in one tree, on continuous, revolute, prismatic and fixed
+joints, as upstream's converter gives it. What the conversion would lose is an
+error. The public `sdf` is validated through the SDF loader and uses the real
 generated SDF source URI and positions. Immutable original and converted
-XML/Source getters keep both views distinct. At most one selected Gazebo
-material/mu1/mu2 block is metadata only. Unknown content is rejected before the
-permissive dependency parser. SDF loading and resource/include format behavior
-remain unchanged. Import support does not imply consumer backend support. See
-[URDF_TREES.md](URDF_TREES.md), [URDF_SINGLE_LINK.md](URDF_SINGLE_LINK.md) and
-[URDF_CONTINUOUS_JOINT.md](URDF_CONTINUOUS_JOINT.md).
+XML/Source getters keep both views distinct. SDF loading and resource/include
+format behavior do not change, and import does not imply consumer backend
+support. See [URDF_ROBOTS.md](URDF_ROBOTS.md).
 
 The source-only single-collision local-translation extension is documented in
 AUTO_TRANSLATION_POSE.md. It uses the existing kernel and validator plus a

@@ -47,6 +47,7 @@ fn shape(value: &Geometry) -> String {
         Geometry::Sphere { radius } => format!("SPHERE{}", numbers([*radius])),
         Geometry::Box { size } => format!("BOX{}", numbers(*size)),
         Geometry::Cylinder { radius, length } => format!("CYLINDER{}", numbers([*radius, *length])),
+        Geometry::Mesh(_) => "OTHER 5".into(),
         _ => panic!("unadmitted geometry"),
     }
 }
@@ -82,8 +83,9 @@ fn stream(sdf: &Sdf, model: &Model) -> String {
                 shape(visual.geometry.as_ref().unwrap())
             );
             if let Some(material) = &visual.material {
-                let script = material.script.as_ref().unwrap();
-                result += &format!("MATERIAL {} {}\n", hex(&script.name), hex(&script.uris[0]));
+                let script = material.script.as_ref();
+                let [name, uri] = script.map_or(["", ""], |v| [&v.name, &v.uris[0]]);
+                result += &format!("MATERIAL {} {}\n", hex(name), hex(uri));
             }
             result += &format!(
                 "RESOLVED visual 0{}\n",
@@ -166,12 +168,26 @@ fn compare(actual: &str, expected: &str, name: &str) {
         }
     }
 }
+/// Controls that the importer first refused, and that now give what upstream recorded.
+const ADMITTED_SINCE: [&str; 7] = [
+    "unknown_root_child",
+    "unknown_gazebo_child",
+    "inline_material",
+    "root_material",
+    "mesh",
+    "robot_origin",
+    "second_visual",
+];
 #[test]
 fn native_single_link_import_values_names_units_and_strict_boundaries() {
     for row in data()["cases"].as_array().unwrap() {
         let name = row["name"].as_str().unwrap();
         let result = load_urdf_str(row["xml"].as_str().unwrap(), "input.urdf");
-        match row["rust_policy"].as_str().unwrap() {
+        let policy = match row["rust_policy"].as_str().unwrap() {
+            _ if ADMITTED_SINCE.contains(&name) => "accepted",
+            policy => policy,
+        };
+        match policy {
             "accepted" => {
                 let import = result.unwrap_or_else(|e| panic!("{name}: {e:?}"));
                 assert_eq!(import.sdf.models.len(), 1);
@@ -492,7 +508,6 @@ fn single_link_targets_and_required_shape_are_not_silently_discarded() {
     for extra in [
         "<gazebo reference='base'><material>Gazebo/Orange</material></gazebo>",
         "<gazebo reference='base'><mu1>1</mu1></gazebo>",
-        "<gazebo reference='base'/><gazebo reference='base'/>",
     ] {
         let xml = base.replace("</robot>", &format!("{extra}</robot>"));
         assert_eq!(
@@ -582,11 +597,8 @@ fn missing_visual_and_collision_geometry_report_the_original_node() {
     }
 }
 #[test]
-fn dependency_errors_preserve_original_root_location_and_context() {
+fn unknown_entities_stay_text_as_in_any_sdf() {
     let xml = ORIGINAL.replace("name=\"test\"", "name=\"test&unbound;\"");
-    let error = load_urdf_str(&xml, "dependency.urdf").unwrap_err();
-    assert_eq!(error.code, ErrorCode::InvalidValue);
-    assert_eq!(error.source.uri, "dependency.urdf");
-    assert_eq!((error.source.line, error.source.column), (1, 1));
-    assert!(error.message.starts_with("URDF parsing failed:"));
+    let import = load_urdf_str(&xml, "entity.urdf").unwrap();
+    assert_eq!(import.sdf.models[0].name, "test&unbound;");
 }

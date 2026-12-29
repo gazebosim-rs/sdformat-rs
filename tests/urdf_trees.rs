@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Open Source Robotics Foundation
 // SPDX-License-Identifier: Apache-2.0
 use glam::{DQuat, DVec3, EulerRot};
-use sdformat::{ErrorCode, Transform, load_urdf_str};
+use sdformat::{ErrorCode, Geometry, Transform, load_urdf_str};
 
 const TREE: &str = include_str!("fixtures/urdf_tree.urdf");
 
@@ -239,7 +239,7 @@ fn one_extension_can_target_root_intermediate_or_leaf_and_still_checks_view_name
         let extension = format!(
             "<gazebo reference='{target}'><material>Gazebo/Orange</material><mu1>2</mu1><mu2>3</mu2></gazebo>"
         );
-        xml = xml.replace("</robot>", &(extension.clone() + "</robot>"));
+        xml = xml.replace("</robot>", &(extension + "</robot>"));
         let import = load_urdf_str(&xml, "extension.urdf").unwrap();
         for link in &import.sdf.models[0].links {
             let collision = &link.collisions[0];
@@ -269,10 +269,6 @@ fn one_extension_can_target_root_intermediate_or_leaf_and_still_checks_view_name
                 assert!(visual.material.is_none());
             }
         }
-        reject(
-            &xml.replace("</robot>", &(extension + "</robot>")),
-            ErrorCode::Unsupported,
-        );
         // The selected target's native lump-prefixed views must still refuse extensions.
         reject(
             &xml.replace("<visual>", "<visual name='unrelated'>"),
@@ -300,7 +296,7 @@ fn bounded_tree(count: usize, star: bool) -> String {
     xml + "</robot>"
 }
 #[test]
-fn thirty_two_link_chain_and_star_are_bounded_and_fully_resolved() {
+fn long_chain_and_star_are_bounded_and_fully_resolved() {
     for star in [false, true] {
         let xml = bounded_tree(32, star);
         let import = load_urdf_str(&xml, "boundary.urdf").unwrap();
@@ -321,10 +317,10 @@ fn thirty_two_link_chain_and_star_are_bounded_and_fully_resolved() {
         }
         import.sdf.validate_non_frame_poses().unwrap();
     }
-    reject(&bounded_tree(33, false), ErrorCode::Unsupported);
+    reject(&bounded_tree(1025, false), ErrorCode::Unsupported);
     let oversized = format!(
         "<robot name='tree'>{}</robot>",
-        "<link name='invalid'/>".repeat(33)
+        "<link name='invalid'/>".repeat(1025)
     );
     reject(&oversized, ErrorCode::Unsupported);
     reject(&bounded_tree(0, false), ErrorCode::Unsupported);
@@ -400,17 +396,10 @@ fn graph_errors_are_rejected_before_permissive_dependency_conversion() {
     reject(&xml.replace("<child link='a'/>", ""), ErrorCode::Missing);
     reject(&xml.replace("name='j'", "name=''"), ErrorCode::Missing);
     reject(
-        &xml.replace("type='continuous'", "type='fixed'"),
-        ErrorCode::Unsupported,
-    );
-    reject(
         &xml.replace("name='k'", "name='k' unknown='1'"),
         ErrorCode::Unsupported,
     );
-    reject(
-        &xml.replace("name='base'", "name='world'"),
-        ErrorCode::Unsupported,
-    );
+    reject(&xml.replace("'base'", "'world'"), ErrorCode::Unsupported);
     reject(
         &xml.replace(
             "</robot>",
@@ -423,22 +412,22 @@ fn graph_errors_are_rejected_before_permissive_dependency_conversion() {
 #[test]
 fn new_tree_domain_keeps_strict_geometry_inertia_numeric_and_extension_rules() {
     let xml = robot(&["base", "a", "b"], &[("j", "base", "a"), ("k", "a", "b")]);
-    for kind in ["fixed", "revolute", "prismatic", "floating", "planar"] {
+    for kind in ["floating", "planar"] {
         reject(
             &xml.replace("type='continuous'", &format!("type='{kind}'")),
             ErrorCode::Unsupported,
         );
     }
+    // A continuous joint has no travel limits, and robots' own fields change nothing.
     for content in [
-        "<mimic joint='j'/>",
         "<calibration/>",
         "<safety_controller/>",
         "<limit effort='2' velocity='3' lower='-1'/>",
     ] {
-        reject(
-            &xml.replace("</joint>", &(content.to_owned() + "</joint>")),
-            ErrorCode::Unsupported,
-        );
+        let xml = xml.replace("</joint>", &(content.to_owned() + "</joint>"));
+        let import = load_urdf_str(&xml, "tree.urdf").unwrap();
+        let axis = import.sdf.models[0].joints[0].axis.as_ref().unwrap();
+        assert_eq!(axis.lower, f64::NEG_INFINITY);
     }
     for content in [
         "<axis xyz='0 0 0'/>",
@@ -478,25 +467,22 @@ fn new_tree_domain_keeps_strict_geometry_inertia_numeric_and_extension_rules() {
         ),
         ErrorCode::InvalidValue,
     );
-    for uri in [
-        "file:///missing/mesh.obj",
-        "package://robot/mesh.obj",
-        "https://invalid.example/mesh.obj",
+    for (file, uri) in [
+        ("file:///missing/mesh.obj", "file:///missing/mesh.obj"),
+        ("package://robot/mesh.obj", "model://robot/mesh.obj"),
     ] {
         let content =
-            format!("<collision><geometry><mesh filename='{uri}'/></geometry></collision></link>");
-        reject(&xml.replace("</link>", &content), ErrorCode::Unsupported);
+            format!("<collision><geometry><mesh filename='{file}'/></geometry></collision></link>");
+        let import = load_urdf_str(&xml.replace("</link>", &content), "tree.urdf").unwrap();
+        let Geometry::Mesh(mesh) = &import.sdf.models[0].links[0].collisions[0].geometry else {
+            panic!("a mesh stays one");
+        };
+        assert_eq!((mesh.uri.as_str(), mesh.scale), (uri, [1.; 3]));
     }
-    for extra in [
-        "<include filename='missing.urdf'/>",
-        "<material name='extra'/>",
-        "<gazebo reference='base'><plugin name='p'/></gazebo>",
-    ] {
-        reject(
-            &xml.replace("</robot>", &(extra.to_owned() + "</robot>")),
-            ErrorCode::Unsupported,
-        );
-    }
+    reject(
+        &xml.replace("</robot>", "<include filename='missing.urdf'/></robot>"),
+        ErrorCode::Unsupported,
+    );
     reject(
         &xml.replace(
             "</robot>",

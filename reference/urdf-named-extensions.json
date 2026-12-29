@@ -76,7 +76,7 @@
     "count": 31,
     "sha256": "cb81347794613c18327dff63b508e13e1af57fd01c5177c46248d943192f3520"
   },
-  "reference_script_sha256": "3506551de3e781f64b6c2dd55f9d608dc1f4ee80b6ddd85eb18b92439db7bcca",
+  "reference_script_sha256": "aaa4d0ea545ca45f6d36ab06569ade1a608e88996a34e4a28296874aab47f585",
   "originals": {
     "UNIT_parser_urdf_TEST": {
       "sha256": "2c64b9bebd58f12b0de28130aa10927952ecfd5f2ae1c1854f4474fd8a575cc1",
@@ -108,16 +108,5 @@
         "libconsole_bridge.so.1.0": "bb9ced68ce1209c48b55ddcebe913542197dc745c71febd65205ff0a4d833651"
       }
     }
-  },
-  "rust_urdf_crate": {
-    "version": "0.10.0",
-    "license": "Apache-2.0",
-    "sources": {
-      "Cargo.toml.orig": "4b5fad5f801543ab0a6a5d1c891dd23fb5f771c7907b17c7aac1ac6e554b4974",
-      "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-      "src/funcs.rs": "8a50704491c28d909b6e80a289c9fdf05ab2ee22df3668067bee375ec71de035",
-      "src/deserialize.rs": "bd5c2eef0a6277a31a4f1c7554680ac4bd859c8a0ae29fcd615396214027bb5d"
-    },
-    "cargo_lock_sha256": "6c352420885bcd688f511c9d55f0c5c0ce5925adc614a1c92383afa08ec4a050"
   }
 }
